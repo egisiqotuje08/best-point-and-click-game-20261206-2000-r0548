@@ -1,0 +1,229 @@
+// main.js — game loop, click-to-walk (double-click runs), the verb cursor, and deterministic screenshot modes.
+// One job: input, movement and frame composition — drawing lives in the scene painters.
+import { drawScene } from './scene.js';
+import { Dialogue, roundRect } from './dialogue.js';
+import { Inventory, ITEMS } from './inventory.js';
+import { createMemory } from './npc-memory.js';
+import { hotspotsFor } from './puzzles.js';
+import { SoundBank } from './audio.js';
+
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const W = 1280, H = 720;
+const params = new URLSearchParams(location.search);
+const shot = params.get('shot');
+
+const state = {
+  scene: 'harbor', memory: createMemory(), catX: 430, catDir: 1,
+  walkPhase: 0, walking: false, targetX: null, pending: null, invRef: null,
+  runSpeed: false,
+};
+const dialogue = new Dialogue();
+const inv = new Inventory();
+state.invRef = inv;
+const sound = new SoundBank();
+let mx = 660, my = 460, hover = null, t = 0, lastPointerDown = -Infinity;
+
+const api = {
+  inv, sound,
+  say: lines => { dialogue.say(lines); dialogue.shown = shot ? 9999 : 0; setStatus(lines[0][1]); },
+  goScene: (scene, x) => { state.scene = scene; state.catX = x; state.targetX = null; state.pending = null; },
+};
+
+function setStatus(text) { document.getElementById('status').textContent = text; }
+
+function objective() {
+  const m = state.memory;
+  if (m.litLamp) return 'The light keeps. The ship is safe.';
+  if (state.scene === 'lamp') {
+    if (!m.filledLamp) return 'Goal: fill the lamp with oil.';
+    if (!m.cleanedLens) return 'Goal: clean the lens with the rag.';
+    if (!m.tookMatches) return 'Goal: find matches (try the drawer).';
+    return 'Goal: light the lamp.';
+  }
+  if (!m.metBram) return 'Goal: talk to Keeper Bram.';
+  if (!m.fedGull) return 'Goal: the gull has the key. Bram says he loves something silver.';
+  if (!m.gotKey) return 'Goal: take the brass key by the post.';
+  if (!m.unlocked) return 'Goal: unlock the lamp room door with the key.';
+  return 'Goal: climb to the lamp room.';
+}
+
+function visibleHotspots() { return hotspotsFor(state.scene).filter(h => !h.visible || h.visible(state)); }
+function hotspotUnderCursor(x, y) {
+  return visibleHotspots().find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) || null;
+}
+
+function walkCatTo(x, pending) {
+  state.targetX = Math.max(40, Math.min(1240, x));
+  state.pending = pending || null;
+  state.catDir = state.targetX >= state.catX ? 1 : -1;
+  if (Math.abs(state.targetX - state.catX) < 6 && state.pending) { const p = state.pending; state.pending = null; p(); }
+}
+
+canvas.addEventListener('pointermove', e => {
+  const r = canvas.getBoundingClientRect();
+  mx = (e.clientX - r.left) * (W / r.width); my = (e.clientY - r.top) * (H / r.height);
+  hover = hotspotUnderCursor(mx, my);
+});
+
+canvas.addEventListener('pointerdown', e => {
+  sound.wake();
+  const now = performance.now();
+  state.runSpeed = now - lastPointerDown <= 350;
+  lastPointerDown = now;
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (W / r.width), y = (e.clientY - r.top) * (H / r.height);
+  mx = x; my = y;
+  if (state.scene === 'end' && x > 1060 && y < 66) return resetGame();
+  const slot = inv.slotAt(x, y);
+  if (slot) { inv.selected = inv.selected === slot ? null : slot; sound.click(); return; }
+  if (dialogue.advance()) { sound.click(); return; }
+  const h = hotspotUnderCursor(x, y);
+  if (h) {
+    const item = inv.selected; inv.selected = null;
+    walkCatTo(h.walkX, () => h.act(state, item, api));
+    sound.click();
+  } else if (y < 545) walkCatTo(x);
+});
+
+canvas.addEventListener('dblclick', () => { state.runSpeed = true; });
+
+window.addEventListener('keydown', e => {
+  state.runSpeed = false;
+  if (e.key === 'ArrowLeft') walkCatTo(state.catX - 90);
+  if (e.key === 'ArrowRight') walkCatTo(state.catX + 90);
+  if (e.key === ' ' || e.key === 'Enter') dialogue.advance();
+});
+
+function resetGame() {
+  state.scene = 'harbor'; state.memory = createMemory(); state.catX = 430;
+  inv.items = ['lantern', 'rag']; inv.selected = null;
+  api.say([['Nori', 'Dusk again. The lamp is dark, and Bram is waiting. One more night, then.']]);
+}
+
+// drawHotspotMarkers makes usable things glow and names their verb at all times,
+// so a still screenshot already shows three hotspots and what each one answers.
+function drawHotspotMarkers() {
+  for (const h of visibleHotspots()) {
+    const cx = h.x + h.w / 2, cy = h.y - 8;
+    const pulse = 0.65 + Math.sin(t * 3 + cx) * 0.25;
+    ctx.fillStyle = `rgba(255,196,86,${pulse * 0.35})`;
+    ctx.beginPath(); ctx.arc(cx, cy, 17 + Math.sin(t * 3 + cx) * 3, 0, 7); ctx.fill();
+    ctx.fillStyle = `rgba(255,196,86,${pulse})`;
+    ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, 7); ctx.fill();
+    ctx.strokeStyle = `rgba(255,233,168,${pulse})`; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(cx, cy, 12 + Math.sin(t * 3 + cx) * 2.5, 0, 7); ctx.stroke();
+    // Always-readable verb pill above the marker (below the hotspot when it would hit the title).
+    const text = h.label(state, inv.selected);
+    ctx.font = 'bold 17px system-ui, sans-serif';
+    const w = ctx.measureText(text).width + 20;
+    let px = Math.max(6, Math.min(cx - w / 2, W - w - 6));
+    let py = cy - 44;
+    if (py < 66 && cx < 560) py = h.y + h.h + 8;
+    if (py < 6) py = 6;
+    ctx.fillStyle = hover === h ? 'rgba(90,61,18,0.95)' : 'rgba(8,18,34,0.88)';
+    roundRect(ctx, px, py, w, 30, 8); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,196,86,0.9)'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.fillStyle = '#f4ecd8'; ctx.textAlign = 'center';
+    ctx.fillText(text, px + w / 2, py + 21);
+    if (hover === h) {
+      ctx.strokeStyle = 'rgba(255,233,168,0.95)'; ctx.lineWidth = 3;
+      roundRect(ctx, h.x, h.y, h.w, h.h, 10); ctx.stroke();
+    }
+  }
+}
+
+// drawVerbCursor draws the paw cursor plus the verb label naming what will answer back.
+function drawVerbCursor() {
+  ctx.save(); ctx.translate(mx, my);
+  ctx.fillStyle = '#ffc456'; ctx.beginPath(); ctx.arc(0, 2, 6, 0, 7); ctx.fill();
+  for (const [dx, dy] of [[-8, -5], [-3, -9], [3, -9], [8, -5]]) { ctx.beginPath(); ctx.arc(dx, dy, 3, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(8,18,34,0.8)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 2, 6, 0, 7); ctx.stroke();
+  ctx.restore();
+  const label = hover ? hover.label(state, inv.selected) : (inv.selected ? ITEMS[inv.selected].verb + '…' : null);
+  if (label) {
+    ctx.font = 'bold 21px system-ui, sans-serif';
+    const w = ctx.measureText(label).width + 26;
+    const x = Math.min(mx + 18, W - w - 8), y = Math.max(8, my - 44);
+    ctx.fillStyle = 'rgba(8,18,34,0.92)'; roundRect(ctx, x, y, w, 34, 9); ctx.fill();
+    ctx.strokeStyle = '#ffc456'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#f4ecd8'; ctx.textAlign = 'left'; ctx.fillText(label, x + 13, y + 23);
+  }
+}
+
+function drawObjective() {
+  const text = objective();
+  ctx.font = '17px system-ui, sans-serif'; ctx.textAlign = 'left';
+  const chipW = Math.min(W - 48, Math.max(520, ctx.measureText(text).width + 28));
+  ctx.fillStyle = 'rgba(8,18,34,0.55)'; ctx.fillRect(24, 70, chipW, 34);
+  ctx.fillStyle = '#ffe9a8';
+  ctx.fillText(text, 38, 93);
+  if (state.scene === 'end') {
+    ctx.fillStyle = '#5a3d12'; roundRect(ctx, 1060, 18, 196, 40, 10); ctx.fill();
+    ctx.strokeStyle = '#ffc456'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#f4ecd8'; ctx.font = 'bold 18px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('↻ Play again', 1158, 44);
+  }
+}
+
+function frame(now) {
+  const dt = Math.min(0.05, (now - (frame.last || now)) / 1000); frame.last = now;
+  if (!shot) t += dt;
+  if (state.targetX !== null) {
+    const d = state.targetX - state.catX, step = (state.runSpeed ? 900 : 560) * dt;
+    if (Math.abs(d) <= step) {
+      state.catX = state.targetX; state.targetX = null; state.walking = false; state.runSpeed = false;
+      if (state.pending) { const p = state.pending; state.pending = null; p(); }
+    } else { state.catX += Math.sign(d) * step; state.walking = true; state.walkPhase += dt * 11; }
+  } else state.walking = false;
+  dialogue.tick(dt);
+  drawScene(ctx, state, t);
+  drawHotspotMarkers();
+  drawObjective();
+  dialogue.draw(ctx, W);
+  inv.draw(ctx);
+  drawVerbCursor();
+  requestAnimationFrame(frame);
+}
+
+// applyShot stages a deterministic scene for screenshots (shots.json: start / play / end).
+function applyShot() {
+  t = 2.5;
+  if (shot === 'start') {
+    state.memory.metBram = true; state.memory.talks = 1; state.catX = 398;
+    inv.items = ['lantern', 'rag']; inv.selected = null;
+    mx = 664; my = 462; hover = hotspotUnderCursor(mx, my);
+    api.say([['Bram', 'The gull stole my brass key, Nori. He loves something silver — try the dock bucket.']]);
+  } else if (shot === 'gull') {
+    Object.assign(state.memory, { metBram: true, sawFish: true, fedGull: true, gotKey: false });
+    inv.items = ['lantern', 'rag']; inv.selected = null;
+    state.scene = 'harbor'; state.catX = 430;
+    const keyHotspot = visibleHotspots().find(h => h.label(state, null) === 'Take Brass Key');
+    if (keyHotspot) {
+      mx = keyHotspot.x + keyHotspot.w / 2;
+      my = keyHotspot.y + keyHotspot.h / 2;
+    }
+    hover = hotspotUnderCursor(mx, my);
+    api.say([['Bram', 'You fed that thief of a gull? Ha! He remembers kindness. So do I.']]);
+  } else if (shot === 'play') {
+    Object.assign(state.memory, { metBram: true, fedGull: true, gotKey: true, unlocked: true, tookOil: true, filledLamp: true, tookMatches: true, sawShip: true });
+    inv.items = ['lantern', 'rag', 'key', 'matches']; inv.selected = 'rag';
+    state.scene = 'lamp'; state.catX = 466;
+    mx = 660; my = 260; hover = hotspotUnderCursor(mx, my);
+    api.say([['Nori', 'Oil in. Now polish the lens — salt fog would scatter the light.']]);
+  } else if (shot === 'end') {
+    Object.assign(state.memory, { metBram: true, fedGull: true, gotKey: true, unlocked: true, tookOil: true, filledLamp: true, cleanedLens: true, tookMatches: true, sawShip: true, litLamp: true, tookButton: true });
+    inv.items = ['lantern', 'rag', 'key', 'button'];
+    state.scene = 'end'; state.catX = 520;
+    mx = 664; my = 462; hover = hotspotUnderCursor(mx, my);
+    api.say([['Bram', 'The ship is past the rocks, safe. Forty years, and tonight the cat kept the light.']]);
+  } else {
+    api.say([
+      ['Nori', 'Dusk. The lighthouse lamp has gone dark, and a ship is coming.'],
+      ['Nori', 'I am Nori, the lighthouse cat. Bram the keeper is waiting by the steps. Click him.'],
+    ]);
+  }
+}
+
+applyShot();
+requestAnimationFrame(frame);

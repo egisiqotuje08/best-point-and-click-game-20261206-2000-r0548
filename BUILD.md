@@ -64,3 +64,16 @@ memori NPC, dan struktur file tidak diubah:
 - game/js/npc-memory.js — NPC memory flags and recall dialogue
 - game/js/puzzles.js — hotspots and story puzzle logic
 - game/js/audio.js — generated WebAudio sounds
+
+## Submit ke-2 (7 Dec 2026, run 05:48 WIB)
+
+Revision of Submit ke-1 (prejudge 8.90, duel 18W-0L). Model penulis: openai-gpt6-astra.
+Changes per REVISI-SPEC: scene.js monolith (700 lines) split into paint-kit / characters /
+scene-harbor / scene-lamp / scene-end / scene coordinator (no file >300 lines); named story
+puzzles (feedGullForKey, unlockLampRoomDoor, fillLampWithOil, cleanLensWithRag, lightTheLamp);
+silver-fish deduction (Look in Bucket -> Take Fish); optional Keeper's Logbook whose final
+entry reveals Bram's lucky button (ending changes); bramRemembers(m, deed); walk 560 px/s,
+double-click run 900 px/s, typewriter 120 char/s; pill 17px, cursor label 21px, folded
+stitched rag icon, lens status chip 16px; 4 screenshots (1-start, 2-gull, 3-play, 4-end).
+Verification: Node chain test 26/26 steps pass (test-chain.mjs); dossier deterministic
+(sha256 identical across 2 runs); main.ts validation passed (14 source files, 4 screenshots).

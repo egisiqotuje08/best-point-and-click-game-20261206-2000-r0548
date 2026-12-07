@@ -397,5 +397,26 @@ check('r5 done-shot state labels the matches action Light the Lamp',
 act(doneState, doneApi, 'lamp', 'lamp', 'matches');
 check('r5 done-shot matches action reaches the ending scene', doneState.scene === 'end');
 
+// --- r6: key-shot milestone, cover bucket affordance, focal painters ---
+const { state: keyShot, api: keyShotApi } = newState();
+Object.assign(keyShot.memory, { metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true, sawFish: true, tookButton: true, fedGull: true, keyDropped: true });
+check('r6 key-shot state shows the key hotspot', visible(keyShot, 'harbor', 'key'));
+check('r6 key-shot names the brass key', label(keyShot, 'harbor', 'key') === 'Take Brass Key');
+const keyPose = bramPosition(keyShot.memory);
+check('r6 key-shot puts Bram at the stairs pointing at the bucket', keyPose.atStairs && keyPose.pose === 'pointBucket' && keyPose.x === 968);
+act(keyShot, keyShotApi, 'harbor', 'key');
+check('r6 taking the key records the win', keyShot.memory.gotKey && keyShot.invRef.has('key'));
+check('r6 key hotspot hides after taking', !visible(keyShot, 'harbor', 'key'));
+
+const { state: startShot } = newState();
+Object.assign(startShot.memory, { metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true });
+check('r6 start-shot bucket still invites a look before the glint is seen', label(startShot, 'harbor', 'bucket') === 'Look in Bucket');
+check('r6 start-shot Bram still at his bench post', !bramPosition(startShot.memory).atStairs);
+
+check('r6 lamp painter with lens halo runs on a stub canvas',
+  paintsOk(() => paintLampRoomScene(stubCanvas(), payoffState('lamp', { cleanedLens: true, bramThrewMatches: true }), 1.2)));
+check('r6 ending painter with beam sparkles runs on a stub canvas',
+  paintsOk(() => paintEndingScene(stubCanvas(), payoffState('end', { litLamp: true, buttonTraded: true }), 1.2)));
+
 console.log(`\n${step} steps, ${fails} failures`);
 process.exit(fails ? 1 : 0);

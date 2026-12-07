@@ -217,14 +217,15 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-// applyShot stages a deterministic scene for screenshots (shots.json: start / logbook / done / end; fail kept for evidence).
+// applyShot stages a deterministic scene for screenshots (shots.json: start / key / done / end; logbook + fail kept for evidence).
 function applyShot() {
   t = 2.5;
   if (shot === 'start') {
     Object.assign(state.memory, { metBram: true, talks: 1, readLogbook: true, knowsSilver: true, knowsButton: true });
     state.catX = 398;
     inv.items = ['lantern', 'rag']; inv.selected = null;
-    mx = 664; my = 462; hover = hotspotUnderCursor(mx, my);
+    // The glinting fish in the bucket makes the opening clue unmistakable.
+    mx = 178; my = 466; hover = hotspotUnderCursor(mx, my);
     api.say([['Bram', 'That gull has an eye for silver. I wrote the useful bits in my logbook on the bench.']]);
   } else if (shot === 'logbook') {
     // Real logbook action, cat frozen mid-stride toward the bench: clue in play,
@@ -243,6 +244,23 @@ function applyShot() {
     mx = 660; my = 260; hover = hotspotUnderCursor(mx, my);
     visibleHotspots().find(h => h.id === 'lamp').act(state, 'rag', api);
     inv.selected = 'rag';
+  } else if (shot === 'key') {
+    // Fish route just won: feather burst at the post, key glinting on the dock,
+    // Bram on the steps pointing at the bucket, Nori frozen mid-stride toward
+    // the key — walking, selection and verb cursor together in one frame.
+    Object.assign(state.memory, {
+      metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true,
+      sawFish: true, tookButton: true, fedGull: true, keyDropped: true,
+      gotKey: false, buttonTraded: false,
+    });
+    state.scene = 'harbor';
+    state.catX = 400; state.catDir = 1; state.walking = true; state.walkPhase = 1.57; state.targetX = 500;
+    inv.items = ['lantern', 'rag', 'button']; inv.selected = null;
+    mx = 514; my = 493; hover = hotspotUnderCursor(mx, my);
+    api.say([
+      ['Bram', 'That bucket fed a thief into a friend. Ha!'],
+      ['Nori', 'The brass key, right where he dropped it. Mine now.'],
+    ]);
   } else if (shot === 'done') {
     // Interaction completed: lens just cleaned (sparkle burst on the glass),
     // Bram's thrown matches caught — matches in inventory, cursor ready to light.

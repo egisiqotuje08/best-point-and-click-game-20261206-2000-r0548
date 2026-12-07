@@ -108,6 +108,14 @@ export function paintLampRoomScene(ctx, s, t) {
   ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(478, 58, 52, 0, 7); ctx.fill();
   ctx.strokeStyle = '#ffc456'; ctx.lineWidth = 2.5; ctx.strokeRect(468, 46, 20, 26);
   ctx.fillStyle = '#ffe9a8'; ctx.fillRect(471, 49, 14, 20);
+  // The warm halo ring makes the lighthouse's heart the instant focal point,
+  // so the lamp-room composition reads as strongly as the harbor cover.
+  const halo = ctx.createRadialGradient(660, 258, 128, 660, 258, 218);
+  halo.addColorStop(0, 'rgba(255,190,100,0)');
+  halo.addColorStop(0.55, 'rgba(255,190,100,0)');
+  halo.addColorStop(0.82, 'rgba(255,190,100,0.14)');
+  halo.addColorStop(1, 'rgba(255,190,100,0)');
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.ellipse(660, 258, 218, 218, 0, 0, 7); ctx.fill();
   // The great lens: layered prisms, reflections, flame when lit.
   ctx.fillStyle = '#31445e'; ctx.fillRect(556, 420, 208, 56);
   ctx.fillStyle = '#3d5474'; ctx.fillRect(556, 420, 208, 10);

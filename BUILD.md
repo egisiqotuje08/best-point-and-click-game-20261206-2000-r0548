@@ -186,3 +186,28 @@ window-matches completion, painter/payoff stub runs, SoundBank gain audit,
 done-shot equivalence); no file >300 lines (puzzles.js 291); zero external
 URLs in game/; dossier sha256 identical across 2 runs (61a746b7…); main.ts
 validation passed (4 screenshots, all <256 KiB).
+
+## Submit ke-2 r6 (7 Dec 2026, builder revision round 6)
+
+Coordinator gate on r5: prejudge GPT median 9.4 (samples 9.5/9.4/9.4) < 9.9 —
+C4 visual evidence named again (hotspots as objects, walk+cursor cue, route
+contrast across the sheet, lamp/ending focal composition). Model penulis:
+openai-gpt6-astra (Multos :18091, parts D1/D2; note /tmp script collision with
+another lane caused the first D attempts to run a foreign prompt — rerun with a
+lane-local script). r6 is an evidence revision; game logic unchanged:
+
+- New shot=key (fish route just won): feather payoff burst at the post, brass
+  key glinting on the dock with hover outline, Bram on the lighthouse steps
+  pointing at the bucket, Nori frozen mid-stride toward the key, verb cursor
+  "Take Brass Key" — walking, selection and cursor together in one frame.
+  Sheet is now 1-start / 2-key / 3-done / 4-end, so the fish payoff (feathers
+  + pointBucket) and the trade payoff (gold starburst + button worn +
+  lanternUp) contrast across the sheet. The logbook staging remains in code
+  (shot=logbook) and its two-page panel is described in the packet.
+- Cover cursor now hovers the bucket ("Look in Bucket" over the glinting fish
+  object) for object-first affordance. Payoff bursts enlarged (feathers and
+  starburst read at judge scale). Lamp room gains a warm halo ring around the
+  lens; the ending gains beam sparkles along the focal diagonal.
+Verification: Node test 162/162 steps pass, 0 failures (r6 adds key-shot state
+equivalence, cover bucket affordance, focal painter stub runs); screenshots
+re-shot and visually checked; main.ts validation passed.

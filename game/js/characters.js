@@ -186,25 +186,25 @@ export function drawPayoffBurst(ctx, x, y, t, kind) {
   const pulse = 0.86 + Math.sin(t * 5) * 0.14;
   ctx.save(); ctx.translate(x, y); ctx.scale(pulse, pulse);
   if (kind === 'button') {
-    ctx.strokeStyle = 'rgba(255,211,105,0.9)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,211,105,0.95)'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.stroke();
     for (let i = 0; i < 8; i++) {
       const a = i * Math.PI / 4;
-      ctx.beginPath(); ctx.moveTo(Math.cos(a) * 19, Math.sin(a) * 19);
-      ctx.lineTo(Math.cos(a) * 27, Math.sin(a) * 27); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(Math.cos(a) * 27, Math.sin(a) * 27);
+      ctx.lineTo(Math.cos(a) * 39, Math.sin(a) * 39); ctx.stroke();
     }
   } else if (kind === 'feather') {
     for (let i = 0; i < 5; i++) {
       const a = -Math.PI / 2 + i * Math.PI * 2 / 5;
       ctx.save(); ctx.rotate(a);
-      ctx.fillStyle = 'rgba(255,255,255,0.96)';
-      ctx.beginPath(); ctx.ellipse(0, -17, 3.2, 9, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(176,195,210,0.9)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(0, -10); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.97)';
+      ctx.beginPath(); ctx.ellipse(0, -27, 4.6, 13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(150,175,195,0.95)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(0, -38); ctx.lineTo(0, -16); ctx.stroke();
       ctx.restore();
     }
-    ctx.strokeStyle = 'rgba(220,238,255,0.95)'; ctx.lineWidth = 2;
-    for (const [sx, sy] of [[-25, -5], [23, -12], [18, 21], [-19, 19]]) {
+    ctx.strokeStyle = 'rgba(220,238,255,0.95)'; ctx.lineWidth = 2.4;
+    for (const [sx, sy] of [[-36, -8], [34, -16], [26, 30], [-28, 27]]) {
       ctx.beginPath(); ctx.moveTo(sx - 4, sy); ctx.lineTo(sx + 4, sy);
       ctx.moveTo(sx, sy - 4); ctx.lineTo(sx, sy + 4); ctx.stroke();
     }

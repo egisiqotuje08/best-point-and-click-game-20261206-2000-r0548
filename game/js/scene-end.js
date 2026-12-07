@@ -17,6 +17,13 @@ export function paintEndingScene(ctx, s, t) {
   lanternPost(ctx, 330, 490, t);
   lanternPost(ctx, 866, 492, t);
   lighthouse(ctx, true, t);
+  // Beam sparkles deepen the focal diagonal from lamp to ship.
+  for (const [x, y, phase] of [[760, 210, 0], [560, 300, 1.7]]) {
+    const pulse = 0.35 + (Math.sin(t * 3 + phase) + 1) * 0.22;
+    ctx.save(); ctx.globalAlpha = pulse; ctx.strokeStyle = '#fff2c5'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y); ctx.moveTo(x, y - 6); ctx.lineTo(x, y + 6); ctx.stroke();
+    ctx.restore();
+  }
   // The ship, safe past the rocks: lit portholes, rigging, foam wake.
   ctx.save(); ctx.translate(392, 446);
   ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 3;

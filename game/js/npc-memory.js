@@ -4,7 +4,7 @@ export function createMemory() {
   return {
     metBram: false, fedGull: false, tookOil: false, gotKey: false,
     unlocked: false, filledLamp: false, cleanedLens: false, tookMatches: false,
-    sawShip: false, litLamp: false, talks: 0,
+    sawShip: false, plottedCourse: false, litLamp: false, talks: 0,
     sawFish: false, readLogbook: false, logbookFinal: false, tookButton: false,
     knowsSilver: false, knowsButton: false, keyDropped: false, buttonTraded: false,
     triedLockedDoor: false, wipedBeforeOil: false, litBeforeClean: false,
@@ -127,10 +127,10 @@ export function logbookEntry(m) {
           : m.keyDropped
             ? 'A glint near the post, and the dark lamp above. I can see the shape of the work.'
             : 'Bright things… silver, brass. The gull trades in shine. Bram writes sideways, but he writes true.';
-  return [
-    ['Logbook', entry],
-    ['Nori', noriLine],
-  ];
+  const lines = [['Logbook', entry], ['Nori', noriLine]];
+  // The plotted course stays in the book: the danger was deduced, not guessed.
+  if (m.plottedCourse) lines.push(['Logbook', 'Nori plotted the ship past the rocks before dawn; the beam must be lit in time.']);
+  return lines;
 }
 
 // endingRecap builds the final dialogue from every remembered deed — three button
@@ -144,6 +144,7 @@ export function endingRecap(m) {
     lines.push(['Bram', 'You fed the thief instead of chasing him. That is why he gave the key back.']);
   }
   if (m.sawShip) lines.push(['Bram', 'You spotted her through the telescope before I even heard her bell.']);
+  if (m.plottedCourse) lines.push(['Bram', 'You plotted her course before dawn — she cleared the rocks by a whisker.']);
   if (m.cleanedLens) lines.push(['Bram', 'And you polished that lens till it shone like the day it was cast.']);
   if (!m.buttonTraded && m.tookButton) {
     lines.push(['Bram', 'You carried my lucky button up those stairs, and it brought luck with it. Keep it, Nori.']);

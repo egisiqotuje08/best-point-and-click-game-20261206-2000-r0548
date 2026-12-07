@@ -69,3 +69,14 @@ export function takeLuckyButton(s, api) {
   s.memory.tookButton = true; api.inv.add('button'); api.sound.pickup();
   return api.say([['Nori', 'Bram’s lucky button. The gull might trade the key for its shine — or I could keep it for luck.']]);
 }
+
+// plotShipsCourse — Nori deduces from chart + telescope that the ship strikes
+// the rocks before dawn unless the beam is lit; the deduction arms the urgency.
+export function plotShipsCourse(s, api) {
+  s.memory.plottedCourse = true;
+  api.sound.sparkle();
+  return api.say([
+    ['Nori', 'The chart matches what I saw through the telescope. She is turning toward the rocks.'],
+    ['Nori', 'At this speed she strikes before dawn — unless the beam reaches her in time.'],
+  ]);
+}

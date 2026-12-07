@@ -40,6 +40,7 @@ function objective() {
   if (state.scene === 'lamp') {
     if (!m.filledLamp) return 'Goal: fill the lamp with oil.';
     if (!m.cleanedLens) return 'Goal: clean the lens with the rag.';
+    if (m.sawShip && !m.plottedCourse) return 'Goal: plot her course on the chart — then light the lamp.';
     if (!m.tookMatches) return 'Goal: find a flame for the lamp.';
     return 'Goal: light the lamp.';
   }
@@ -110,8 +111,7 @@ window.addEventListener('keydown', e => {
 });
 
 function resetGame() {
-  state.scene = 'harbor'; state.memory = createMemory(); state.catX = 430;
-  inv.items = ['lantern', 'rag']; inv.selected = null;
+  state.scene = 'harbor'; state.memory = createMemory(); state.catX = 430; inv.items = ['lantern', 'rag']; inv.selected = null;
   api.say([['Nori', 'Dusk again. The lamp is dark, and Bram is waiting. One more night, then.']]);
 }
 
@@ -283,7 +283,7 @@ function applyShot() {
       ['Nori', 'Caught. Oil in, lens clear, flame in paw. Light it, then.'],
     ]);
   } else if (shot === 'end') {
-    Object.assign(state.memory, { metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true, tookButton: true, buttonTraded: true, keyDropped: true, gotKey: true, unlocked: true, tookOil: true, filledLamp: true, cleanedLens: true, tookMatches: true, sawShip: true, litLamp: true, fedGull: false, keepsakeTaken: false });
+    Object.assign(state.memory, { metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true, tookButton: true, buttonTraded: true, keyDropped: true, gotKey: true, unlocked: true, tookOil: true, filledLamp: true, cleanedLens: true, tookMatches: true, sawShip: true, plottedCourse: true, litLamp: true, fedGull: false, keepsakeTaken: false });
     inv.items = ['lantern', 'rag', 'key']; inv.selected = null;
     state.scene = 'end'; state.catX = 455;
     mx = 563; my = 482; hover = hotspotUnderCursor(mx, my);

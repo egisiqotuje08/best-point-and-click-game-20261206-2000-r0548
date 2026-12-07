@@ -1,6 +1,6 @@
 // hotspot tables binding verbs to story functions; state lives in npc-memory.js, rendering in scene files.
 import { bramGreeting, bramRemembers, bramPosition } from './npc-memory.js';
-import { feedGullForKey, tradeButtonForKey, unlockLampRoomDoor, fillLampWithOil, cleanLensWithRag, lightTheLamp, readKeepersLogbook, takeKeepsake, takeLuckyButton } from './puzzles.js';
+import { feedGullForKey, tradeButtonForKey, unlockLampRoomDoor, fillLampWithOil, cleanLensWithRag, lightTheLamp, readKeepersLogbook, takeKeepsake, takeLuckyButton, plotShipsCourse } from './puzzles.js';
 
 // Usable hotspots per scene; optional ones get a smaller, dimmer marker.
 export function hotspotsFor(scene) {
@@ -112,6 +112,12 @@ const harborHotspots = [
   },
 ];
 const lampHotspots = [
+  { // Contextual verb: the chart becomes a deduction only after the telescope sighting.
+    id: 'chart', x: 800, y: 96, w: 120, h: 96, walkX: 860, optional: true,
+    label: s => !s.memory.sawShip ? 'Look at Sea Chart' : s.memory.plottedCourse ? 'Course Plotted' : "Plot the Ship's Course",
+    act: (s, item, api) => !s.memory.sawShip ? api.say([['Nori', 'A chart drawer beneath it. Matches sleep where charts sleep.']])
+      : s.memory.plottedCourse ? api.say([['Nori', 'Her course is plotted: past the rocks, if the beam reaches her before dawn.']])
+      : plotShipsCourse(s, api) },
   {
     id: 'lamp', x: 545, y: 120, w: 230, h: 310, walkX: 520,
     label: (s, item) => item === 'oil' ? 'Fill Lamp with Oil' : item === 'rag' ? 'Clean Lens with Rag' : item === 'matches' ? 'Light the Lamp' : 'Examine Lamp',
@@ -169,6 +175,8 @@ const lampHotspots = [
         ['Bram', 'Nori! That glass still wears its salt veil — oil loosens what cloth only smears.'],
         ['Nori', 'Oil, not cloth. I’ll give the lens a proper clean.'],
       ]);
+      if (m.cleanedLens && m.tookMatches && m.plottedCourse && !m.litLamp) return api.say([
+        ['Bram', 'The chart puts her on the rocks before dawn. Light it now, Nori — she is running out of sea.'], ['Nori', 'I know her course. One spark, before the rocks.']]);
       if (m.cleanedLens && !m.tookMatches) {
         m.tookMatches = true; m.bramThrewMatches = true;
         api.inv.add('matches'); api.sound.pickup();

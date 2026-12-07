@@ -2,7 +2,7 @@
 // logbook clue deductions, and >=5 in-story failure responses. Target >=32 steps.
 // Run: node test-chain.mjs   (exits non-zero on any failed step)
 import { hotspotsFor } from './game/js/hotspots.js';
-import { createMemory, bramRemembers, logbookEntry, bramPosition } from './game/js/npc-memory.js';
+import { createMemory, bramRemembers, logbookEntry, bramPosition, endingRecap } from './game/js/npc-memory.js';
 import { drawCatNori, drawKeeperBram, drawGull, drawPayoffBurst } from './game/js/characters.js';
 import { paintHarborScene } from './game/js/scene-harbor.js';
 import { paintLampRoomScene } from './game/js/scene-lamp.js';
@@ -468,6 +468,32 @@ Object.assign(keyShot8.memory, { fedGull: true, keyDropped: true, sawFish: true 
 check('r8 key-shot state still offers Take Brass Key', label(keyShot8, 'harbor', 'key') === 'Take Brass Key');
 check('r8 harbor painter still runs after ripple changes',
   paintsOk(() => paintHarborScene(stubCanvas(), payoffState('harbor', { keyDropped: true }), 1.2)));
+
+// --- r9: Plot the Ship's Course deduction chain ---
+const chartH = hotspotsFor('lamp').find(h => h.id === 'chart');
+check('r9 chart hotspot exists', !!chartH);
+const { state: chartS, api: chartApi } = newState();
+check('r9 chart label before sighting', chartH.label(chartS, null) === 'Look at Sea Chart');
+chartS.memory.sawShip = true;
+check('r9 chart label after sighting', chartH.label(chartS, null) === "Plot the Ship's Course");
+chartH.act(chartS, null, chartApi);
+check('r9 plotting sets plottedCourse', chartS.memory.plottedCourse === true);
+check('r9 chart label after plotting', chartH.label(chartS, null) === 'Course Plotted');
+const { state: urgS, api: urgApi } = newState();
+Object.assign(urgS.memory, { cleanedLens: true, tookMatches: true, plottedCourse: true, sawShip: true });
+const urgLines = act(urgS, urgApi, 'lamp', 'window');
+check('r9 window urgency after plotted+matches', urgLines.some(l => l[1].includes('rocks before dawn')));
+const { state: noUrgS, api: noUrgApi } = newState();
+Object.assign(noUrgS.memory, { cleanedLens: true, tookMatches: true, plottedCourse: false });
+const noUrgLines = act(noUrgS, noUrgApi, 'lamp', 'window');
+check('r9 no urgency without plotting', !noUrgLines.some(l => l[1].includes('rocks before dawn')));
+check('r9 logbook plotted line only when plotted',
+  logbookEntry({ ...createMemory(), plottedCourse: true }).some(l => l[1].includes('plotted the ship')) &&
+  !logbookEntry(createMemory()).some(l => l[1].includes('plotted the ship')));
+check('r9 ending recap plotted sentence',
+  endingRecap({ ...createMemory(), plottedCourse: true, litLamp: true }).some(l => l[1].includes('plotted her course')));
+check('r9 end painter runs with plottedCourse',
+  paintsOk(() => paintEndingScene(stubCanvas(), payoffState('end', { plottedCourse: true, litLamp: true }), 1.2)));
 
 console.log(`\n${step} steps, ${fails} failures`);
 process.exit(fails ? 1 : 0);

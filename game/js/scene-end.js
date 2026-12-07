@@ -25,7 +25,9 @@ export function paintEndingScene(ctx, s, t) {
     ctx.restore();
   }
   // The ship, safe past the rocks: lit portholes, rigging, foam wake.
-  ctx.save(); ctx.translate(392, 446);
+  // A plotted course brings her within a near miss of the rocks.
+  const plottedCourse = !!s.memory.plottedCourse;
+  ctx.save(); ctx.translate(plottedCourse ? 452 : 392, 446);
   ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(-118, 16); ctx.quadraticCurveTo(-60, 6 + Math.sin(t * 1.6) * 3, -6, 14); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(-140, 26); ctx.quadraticCurveTo(-60, 16, 30, 24); ctx.stroke();
@@ -43,6 +45,10 @@ export function paintEndingScene(ctx, s, t) {
   ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(-2, -100, 4, 0, 7); ctx.fill();
   ctx.fillStyle = 'rgba(255,233,168,0.3)'; ctx.beginPath(); ctx.arc(-2, -100, 12, 0, 7); ctx.fill();
   ctx.fillStyle = '#ffe9a8'; ctx.fillRect(18, -56, 18, 12);
+  if (plottedCourse) { // foam near-miss wake curling off the rocks
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(98, 18, 25, 7, -0.16, Math.PI, Math.PI * 2); ctx.stroke();
+  }
   ctx.restore();
   // Dock props in front of the ship, for foreground depth.
   crate(ctx, 258, 440, 56, 44); crate(ctx, 268, 402, 46, 40);

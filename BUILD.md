@@ -262,3 +262,30 @@ signatures with source-text checks labeled as such.
 Verification: Node test 182/182 steps pass, 0 failures; max file 300 lines;
 zero external URLs; screenshots re-shot and checked (ripple ring visible on
 the key in 2-key, quieter optional pills on cover); main.ts validation passed.
+
+## Submit ke-2 r9 (7 Dec 2026, builder revision round 9)
+
+Coordinator gate on r8: prejudge GPT median 9.5 (9.4/9.5/9.5) < 9.9 — C3 cured
+(9.4–9.6), C2 weakest (9.2–9.5): core puzzles fairly linear; add another
+consequential deduction beyond the gull route; verb labels visibly contextual.
+Model penulis: openai-gpt6-astra (Multos :18091, part G). r9:
+
+- "Plot the Ship's Course" deduction chain (independent of the gull route):
+  the sea chart's verb is contextual — "Look at Sea Chart" (flavor: the chart
+  drawer beneath, tying to "matches sleep where charts sleep") becomes
+  "Plot the Ship's Course" only after the telescope sighting, then "Course
+  Plotted". plotShipsCourse (puzzles.js) deduces rocks-at-dawn; consequences:
+  objective retargets ("plot her course on the chart — then light the lamp"),
+  Bram's window urgency exchange when plotted with matches in hand, a plotted
+  logbook line, a plotted endingRecap sentence, and the ending ship drawn
+  closer past the rocks with a foam near-miss wake.
+Integrator fixes: chart geometry on the hotspot object (geom merges pos);
+scene-end parameter name s; window urgency gated behind tookMatches so the
+Route D matches rescue keeps priority; chart pill moved above the chart so
+the cursor label cannot cover it; hotspots.js compacted to 238 lines under
+its 240 guard; main.js held at 300 lines.
+Verification: Node test 192/192 steps pass, 0 failures (chart label 3 states,
+plotting flag, urgency branch on/off, logbook/recap plotted lines, plotted
+end painter); max file 300 lines; zero external URLs; screenshots re-shot
+and checked (chart pill + plot objective visible in 3-done, near-miss ship
+in 4-end); main.ts validation passed.

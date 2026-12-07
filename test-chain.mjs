@@ -529,7 +529,7 @@ const stepsStart = progressSteps(createMemory());
 check('r13 checklist starts with all three steps open', stepsStart.length === 3 && stepsStart.every(s => !s.done));
 const stepsFed = progressSteps({ ...createMemory(), fedGull: true, keyDropped: true });
 check('r13 checklist ticks the key step on the fish route', stepsFed[0].done === true && stepsFed[1].done === false);
-check('r13 checklist names the fish route', stepsFed[0].note.includes('Silver Fish fed to gull'));
+check('r13 checklist names the fish route', stepsFed[0].note.includes('Silver Fish fed'));
 const stepsTrade = progressSteps({ ...createMemory(), buttonTraded: true, keyDropped: true, unlocked: true, sawShip: true });
 check('r13 checklist names the trade route and ticks the door step', stepsTrade[0].note.includes('lucky button') && stepsTrade[1].done === true);
 check('r13 checklist lamp step notes the sighted ship', stepsTrade[2].note.includes('plot her course'));

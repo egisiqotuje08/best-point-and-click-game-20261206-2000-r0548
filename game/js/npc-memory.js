@@ -40,7 +40,7 @@ export function bramPosition(m) {
     atStairs: true, pose: m.buttonTraded ? 'lanternUp' : 'pointBucket',
   };
   return {
-    x: 618, y: 500, walkX: 578, hx: 574, hy: 306, hw: 92, hh: 234,
+    x: 618, y: 500, walkX: 578, hx: 574, hy: 306, hw: 92, hh: 234, pillDx: -60,
     atStairs: false, pose: null,
   };
 }
@@ -57,14 +57,14 @@ export function bramGreeting(m) {
   if (m.buttonTraded && !m.gotKey) {
     m.metBram = true; m.knowsSilver = true;
     return [
-      ['Bram', 'You traded my lucky button instead of chasing him, Nori — and he dropped my key for it.'],
+      ['Bram', 'You read my logbook and traded my lucky button instead of chasing him, Nori — and he dropped my key.'],
       ['Bram', 'Take it: the lamp is dry, the glass is salt-blind, and a ship is coming.'],
     ];
   }
   if (m.fedGull && !m.gotKey) {
     m.metBram = true; m.knowsSilver = true;
     return [
-      ['Bram', 'You fed the gull from that bucket instead of chasing him, Nori — and he dropped my key for it.'],
+      ['Bram', 'You read my logbook, fed the gull from that bucket instead of chasing him, Nori — and he dropped my key.'],
       ['Bram', 'Take it: the lamp is dry, the glass is salt-blind, and a ship is coming.'],
     ];
   }

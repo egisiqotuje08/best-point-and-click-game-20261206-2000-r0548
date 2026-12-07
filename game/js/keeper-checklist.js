@@ -1,22 +1,22 @@
-// keeper-checklist.js — Bram's three-step checklist HUD: the night's chain at a glance,
-// each step ticked by a remembered deed, the key step naming the route the player chose.
+// keeper-checklist.js — Bram's keeper's notes HUD: the night's deductions at a glance,
+// each note ticked by a remembered deed, the key note naming the route the player chose.
 // One job: progress state and its panel — the goal text itself stays in main.js.
 import { roundRect } from './dialogue.js';
 
-// progressSteps(m) — the three deeds that save the ship, in story order. The first
-// step carries a route note once the key is won: fed or traded, Bram remembers which.
+// progressSteps(m) — the three deductions that save the ship, in story order. The
+// first carries a route note once the key is won: fed or traded, Bram remembers which.
 export function progressSteps(m) {
   return [
     {
-      label: 'Win the brass key from the gull',
+      label: 'Win the key by shine',
       done: Boolean(m.keyDropped),
-      note: m.buttonTraded ? 'lucky button traded' : m.fedGull ? 'Silver Fish fed to gull' : '',
+      note: m.buttonTraded ? 'lucky button traded' : m.fedGull ? 'Silver Fish fed, button kept' : 'fish or button',
     },
-    { label: 'Open the lamp room', done: Boolean(m.unlocked), note: m.gotKey && !m.unlocked ? 'key in paw' : '' },
+    { label: 'Open the lamp room', done: Boolean(m.unlocked), note: m.gotKey && !m.unlocked ? 'key in paw' : 'dry lamp above' },
     {
-      label: 'Light the lamp before the ship grounds',
+      label: 'Light it before she grounds',
       done: Boolean(m.litLamp),
-      note: m.plottedCourse ? 'her course is plotted' : m.sawShip ? 'ship sighted — plot her course' : '',
+      note: m.plottedCourse ? 'course plotted — oil, then cloth' : m.sawShip ? 'ship sighted — plot her course' : 'salt blinds the glass',
     },
   ];
 }
@@ -32,7 +32,7 @@ export function drawKeeperChecklist(ctx, m, goalText) {
   roundRect(ctx, x, y, w, h, 10); ctx.fill();
   ctx.strokeStyle = 'rgba(255,196,86,0.55)'; ctx.lineWidth = 1.6; ctx.stroke();
   ctx.fillStyle = '#ffc456'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText("KEEPER'S CHECKLIST — save the ship", x + 14, y + 21);
+  ctx.fillText("KEEPER'S NOTES — bright things win keys", x + 14, y + 21);
   steps.forEach((s, i) => {
     const ry = y + 46 + i * rowH;
     const bx = x + 14, by = ry - 13;

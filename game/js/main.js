@@ -261,7 +261,7 @@ function applyShot() {
     inv.items = ['lantern', 'rag', 'button']; inv.selected = null;
     mx = 514; my = 493; hover = hotspotUnderCursor(mx, my);
     api.say([
-      ['Bram', 'You fed the gull from that bucket instead of chasing him, Nori — and he dropped my key for it.'],
+      ['Bram', 'You read my logbook, fed the gull from that bucket instead of chasing him, Nori — and he dropped my key.'],
       ['Bram', 'Take it: the lamp is dry, the glass is salt-blind, and a ship is coming.'],
     ]);
   } else if (shot === 'done') {

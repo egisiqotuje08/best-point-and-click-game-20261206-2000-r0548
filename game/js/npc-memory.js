@@ -82,7 +82,7 @@ export function bramGreeting(m) {
   ];
   if (m.unlocked) return [
     ['Bram', m.sawShip ? 'You saw her yourself through my telescope. She is close now.' : 'A ship is due past the rocks before full dark.'],
-    ['Bram', 'If the drawer fails you, I carry a spare match below.'],
+    ['Bram', m.fedGull ? 'Your gull friend keeps tapping my window frame, by the way. He watches the water like a second keeper.' : m.buttonTraded ? 'He still wears my button up there. Fair trade, fair weather.' : 'If the drawer fails you, I carry a spare match below.'],
   ];
   if (m.tookButton && !m.buttonTraded) return [
     ['Bram', 'My lucky button has found its way into your paws. It has a fine shine.'],

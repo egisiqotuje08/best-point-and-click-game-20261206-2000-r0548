@@ -1,7 +1,7 @@
 // scene-lamp.js — paints the lamp room: the great lens focal point, telescope, drawer, and Bram's logbook on the shelf.
 // One job: the lamp-room scene; lens state (dry / fogged / clean / lit) reads at a glance.
 import { rng, distantShip, sceneTitle } from './paint-kit.js';
-import { drawCatNori, drawKeeperBram } from './characters.js';
+import { drawCatNori, drawKeeperBram, drawGull } from './characters.js';
 
 export function paintLampRoomScene(ctx, s, t) {
   // Warm paneled walls with a soft glow around the lens.
@@ -33,6 +33,13 @@ export function paintLampRoomScene(ctx, s, t) {
   ctx.strokeStyle = 'rgba(190,225,255,0.4)'; ctx.lineWidth = 2;
   for (let i = 0; i < 4; i++) { const y = 252 + i * 10, off = Math.sin(t * 0.9 + i) * 8; ctx.beginPath(); ctx.moveTo(104 + off, y); ctx.lineTo(376 + off, y); ctx.stroke(); }
   distantShip(ctx, 292, 238, 0.62, t);
+  // The fed gull followed Nori up the tower and keeps watch from the sill —
+  // the fish route's kindness stays visible in the lamp room.
+  if (s.memory.fedGull) {
+    ctx.save(); ctx.translate(150, 288); ctx.scale(0.62, 0.62);
+    drawGull(ctx, 0, 0, t, true, false);
+    ctx.restore();
+  }
   // Once the lens is clean, Bram himself appears below the window, lantern
   // raised — the player sees who is calling before clicking to hear him.
   if (s.memory.cleanedLens && (!s.memory.tookMatches || s.memory.bramThrewMatches)) {

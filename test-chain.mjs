@@ -1,7 +1,7 @@
 // test-chain.mjs — Node test: both key routes (fish / button trade), 3 ending variants,
 // logbook clue deductions, and >=5 in-story failure responses. Target >=32 steps.
 // Run: node test-chain.mjs   (exits non-zero on any failed step)
-import { hotspotsFor } from './game/js/puzzles.js';
+import { hotspotsFor } from './game/js/hotspots.js';
 import { createMemory, bramRemembers, logbookEntry, bramPosition } from './game/js/npc-memory.js';
 import { drawCatNori, drawKeeperBram, drawGull, drawPayoffBurst } from './game/js/characters.js';
 import { paintHarborScene } from './game/js/scene-harbor.js';
@@ -417,6 +417,40 @@ check('r6 lamp painter with lens halo runs on a stub canvas',
   paintsOk(() => paintLampRoomScene(stubCanvas(), payoffState('lamp', { cleanedLens: true, bramThrewMatches: true }), 1.2)));
 check('r6 ending painter with beam sparkles runs on a stub canvas',
   paintsOk(() => paintEndingScene(stubCanvas(), payoffState('end', { litLamp: true, buttonTraded: true }), 1.2)));
+
+// --- r7: route memories change later hints, greetings and the lamp-room scene ---
+const { state: fishWindow, api: fishWindowApi } = newState('lamp');
+Object.assign(fishWindow.memory, { fedGull: true, keyDropped: true, gotKey: true, unlocked: true });
+act(fishWindow, fishWindowApi, 'lamp', 'window');
+check('r7 fish-route window hint mentions the telescope', hintHas(fishWindowApi, 'telescope'));
+check('r7 fish-route window hint does not reveal the ship', !fishWindow.memory.sawShip);
+check('r7 fish-route window hint omits the trade-route salt-veil clue', !hintHas(fishWindowApi, 'salt veil'));
+
+const { state: tradeWindow, api: tradeWindowApi } = newState('lamp');
+Object.assign(tradeWindow.memory, { buttonTraded: true, keyDropped: true, gotKey: true, unlocked: true });
+act(tradeWindow, tradeWindowApi, 'lamp', 'window');
+check('r7 trade-route window hint mentions the salt veil', hintHas(tradeWindowApi, 'salt veil'));
+check('r7 trade-route window hint omits the fish-route telescope clue', !hintHas(tradeWindowApi, 'telescope'));
+
+const { state: fishBramR7, api: fishBramR7Api } = newState();
+Object.assign(fishBramR7.memory, { metBram: true, unlocked: true, gotKey: true, keyDropped: true, fedGull: true });
+act(fishBramR7, fishBramR7Api, 'harbor', 'bram');
+check('r7 unlocked Bram remembers the fed gull at his window frame', hintHas(fishBramR7Api, 'window frame'));
+
+const { state: tradeBramR7, api: tradeBramR7Api } = newState();
+Object.assign(tradeBramR7.memory, { metBram: true, unlocked: true, gotKey: true, keyDropped: true, buttonTraded: true });
+act(tradeBramR7, tradeBramR7Api, 'harbor', 'bram');
+check('r7 unlocked Bram remembers his traded button', hintHas(tradeBramR7Api, 'my button'));
+check('r7 Bram unlocked lines differ per route', fishBramR7Api.said.at(-1) !== tradeBramR7Api.said.at(-1));
+
+check('r7 lamp painter with the fed gull on the sill runs on a stub canvas',
+  paintsOk(() => paintLampRoomScene(stubCanvas(), payoffState('lamp', { fedGull: true, cleanedLens: true, bramThrewMatches: true }), 1.2)));
+check('r7 puzzles.js stays under 130 lines',
+  fs.readFileSync(new URL('./game/js/puzzles.js', import.meta.url), 'utf8').split('\n').length < 130);
+check('r7 hotspots.js stays under 240 lines',
+  fs.readFileSync(new URL('./game/js/hotspots.js', import.meta.url), 'utf8').split('\n').length < 240);
+check('r7 harbor bucket label remains correct', label(newState().state, 'harbor', 'bucket') === 'Look in Bucket');
+check('r7 lamp lamp label remains correct', label(newState('lamp').state, 'lamp', 'lamp') === 'Examine Lamp');
 
 console.log(`\n${step} steps, ${fails} failures`);
 process.exit(fails ? 1 : 0);

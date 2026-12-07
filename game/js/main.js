@@ -4,7 +4,7 @@ import { drawScene } from './scene.js';
 import { Dialogue, roundRect } from './dialogue.js';
 import { Inventory, ITEMS } from './inventory.js';
 import { createMemory } from './npc-memory.js';
-import { hotspotsFor } from './puzzles.js';
+import { hotspotsFor } from './hotspots.js';
 import { SoundBank } from './audio.js';
 
 const canvas = document.getElementById('game');

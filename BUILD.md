@@ -211,3 +211,32 @@ lane-local script). r6 is an evidence revision; game logic unchanged:
 Verification: Node test 162/162 steps pass, 0 failures (r6 adds key-shot state
 equivalence, cover bucket affordance, focal painter stub runs); screenshots
 re-shot and visually checked; main.ts validation passed.
+
+## Submit ke-2 r7 (7 Dec 2026, builder revision round 7)
+
+Coordinator gate on r6: prejudge GPT median 9.5 (9.5/9.5/9.5) < 9.9 — C4 cured
+(9.5–9.6); C5 structure (puzzles.js 291 lines, module boundaries) and C2 route
+consequence depth named. Model penulis: openai-gpt6-astra (Multos :18091,
+parts E1/E2). r7:
+
+- Structure: puzzles.js split into puzzles.js (71 lines, named story functions
+  only) + hotspots.js (230 lines, hotspot tables binding verbs to story
+  functions). Boundaries: state/memory in npc-memory.js, story logic in
+  puzzles.js, verb tables in hotspots.js, rendering in scene-*/characters/
+  paint-kit, input/loop in main.js. Pure refactor verified 162/162 before
+  behavior additions.
+- Route consequences beyond keepsake/closing lines: on the fish route the fed
+  gull follows Nori up the tower and perches on the lamp-room window sill
+  (visible in the done screenshot) and taps the glass toward the telescope as
+  a memory-driven hint interaction before the ship is seen; on the trade route
+  Bram calls a salt-veil hint from below the window. Bram's unlocked greeting
+  second line is route-aware (gull at his window frame vs button still worn),
+  so NPC memory changes later hints and dialogue, not only the ending.
+Integrator fixes: fish window hint gated behind !cleanedLens so the matches
+rescue keeps priority; gull sill position moved clear of the curtain; r7 test
+block rewritten to real helper signatures/paths with renamed locals.
+Verification: Node test 175/175 steps pass, 0 failures (r7 adds window hint
+route separation, Bram greeting route difference, sill painter stub run,
+module line-count guards, hotspot label spot checks); max file 295 lines
+(main.js), puzzles.js 71; zero external URLs; screenshots re-shot and checked
+(gull on sill visible in 3-done); main.ts validation passed.

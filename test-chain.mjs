@@ -2,8 +2,8 @@
 // logbook clue deductions, and >=5 in-story failure responses. Target >=32 steps.
 // Run: node test-chain.mjs   (exits non-zero on any failed step)
 import { hotspotsFor } from './game/js/puzzles.js';
-import { createMemory, bramRemembers } from './game/js/npc-memory.js';
-import { Inventory } from './game/js/inventory.js';
+import { createMemory, bramRemembers, logbookEntry } from './game/js/npc-memory.js';
+import { Inventory, ITEMS } from './game/js/inventory.js';
 
 let step = 0, fails = 0;
 function check(name, cond) {
@@ -229,6 +229,42 @@ check('Route C lights the lamp and reaches the ending', routeC.memory.litLamp &&
 check('never-found ending says past the rocks, safe', apiC.said.at(-1).includes('past the rocks, safe'));
 check('never-found ending recap says No lucky button', apiC.said.at(-1).includes('No lucky button'));
 check('Route C never took or traded the button', !routeC.memory.tookButton && !routeC.memory.buttonTraded);
+
+// --- r4: logbook clue text, staged-failure equivalence, route keepsakes ---
+const firstEntryText = logbookEntry(createMemory())[0][1];
+check('first logbook entry says the gull hoards bright things', firstEntryText.includes('hoards bright things'));
+check('first logbook entry says silver turns his head', firstEntryText.includes('Silver turns his head'));
+check('first logbook entry names the bench drawer button', firstEntryText.includes('bench drawer'));
+check('keepsake items exist with readable names',
+  ITEMS.scale.name === 'Silver Scale' && ITEMS.cap.name === 'Bottle Cap');
+check('keepsake verbs name the collectibles',
+  ITEMS.scale.verb === 'Look at Silver Scale' && ITEMS.cap.verb === 'Look at Bottle Cap');
+
+const { state: failShot, api: failShotApi } = newState('lamp');
+Object.assign(failShot.memory, { unlocked: true, gotKey: true, tookOil: true });
+failShot.invRef.add('key'); failShot.invRef.add('oil'); failShot.invRef.selected = 'rag';
+act(failShot, failShotApi, 'lamp', 'lamp', 'rag');
+check('fail staging action sets wipedBeforeOil from the real act', failShot.memory.wipedBeforeOil);
+check('fail dialogue says oil first, as the logbook says', hintHas(failShotApi, 'Oil first, as the logbook says'));
+check('fail action leaves the lens uncleaned and lamp dry', !failShot.memory.cleanedLens && !failShot.memory.filledLamp);
+
+check('ending recap points at the unclaimed dock glint', apiB.said.some(s => s.includes('glints on the dock')));
+check('trade-route keepsake is visible in the ending', visible(routeB, 'end', 'keepsake'));
+check('trade-route keepsake label is Take Silver Scale', label(routeB, 'end', 'keepsake') === 'Take Silver Scale');
+act(routeB, apiB, 'end', 'keepsake');
+check('trade route takes the Silver Scale into inventory', routeB.memory.keepsakeTaken && routeB.invRef.has('scale'));
+check('trade keepsake Bram line: trades fair to the end', hintHas(apiB, 'trades fair to the end'));
+const tradeBramLine = apiB.said.at(-1);
+check('keepsake hotspot hides after taking the scale', !visible(routeB, 'end', 'keepsake'));
+check('Bram remembers the keepsake was taken', bramRemembers(routeB.memory, 'keepsakeTaken'));
+
+check('fish-route keepsake label is Take Bottle Cap', label(routeA, 'end', 'keepsake') === 'Take Bottle Cap');
+act(routeA, apiA, 'end', 'keepsake');
+check('fish route takes the Bottle Cap into inventory', routeA.memory.keepsakeTaken && routeA.invRef.has('cap'));
+check('fish keepsake Bram line: hoards bright things still', hintHas(apiA, 'hoards bright things still'));
+check('Bram closing lines differ per route', tradeBramLine !== apiA.said.at(-1));
+check('fish route never gains the scale, trade route never gains the cap',
+  !routeA.invRef.has('scale') && !routeB.invRef.has('cap'));
 
 console.log(`\n${step} steps, ${fails} failures`);
 process.exit(fails ? 1 : 0);

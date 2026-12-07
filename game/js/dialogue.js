@@ -18,6 +18,7 @@ export class Dialogue {
   draw(ctx, W) {
     if (!this.active) return;
     const [who, text] = this.current;
+    if (who === 'Logbook') return this.drawLogbook(ctx, W, text);
     const x = 24, y = 552, w = W - 48, h = 92;
     ctx.fillStyle = 'rgba(8,18,34,0.88)';
     roundRect(ctx, x, y, w, h, 14); ctx.fill();
@@ -28,6 +29,49 @@ export class Dialogue {
     wrapText(ctx, text.slice(0, Math.floor(this.shown)), x + 20, y + 64, w - 40, 30);
     ctx.fillStyle = 'rgba(244,236,216,0.75)'; ctx.font = '15px system-ui, sans-serif'; ctx.textAlign = 'right';
     ctx.fillText('click ▸', x + w - 16, y + h - 12);
+  }
+  // drawLogbook renders the keeper's logbook as an open two-page panel at top right,
+  // so the clue text is fully readable while the cat, bench and cursor stay visible.
+  drawLogbook(ctx, W, text) {
+    const x = W - 632, y = 88, w = 608, h = 216;
+    ctx.fillStyle = 'rgba(24,20,14,0.94)';
+    roundRect(ctx, x, y, w, h, 14); ctx.fill();
+    ctx.strokeStyle = '#c8a85d'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#d8bd77'; ctx.font = 'bold 24px Georgia, serif'; ctx.textAlign = 'left';
+    ctx.fillText("Keeper's Logbook", x + 20, y + 36);
+    // Small open-book glyph at the header's right.
+    ctx.strokeStyle = '#d8bd77'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x + w - 67, y + 17); ctx.quadraticCurveTo(x + w - 48, y + 12, x + w - 30, y + 19);
+    ctx.lineTo(x + w - 30, y + 39); ctx.quadraticCurveTo(x + w - 48, y + 32, x + w - 67, y + 38);
+    ctx.closePath(); ctx.moveTo(x + w - 48, y + 16); ctx.lineTo(x + w - 48, y + 35); ctx.stroke();
+    // Two pages: the entry's sentences split across the spine, silver clue first.
+    const shownText = text.slice(0, Math.floor(this.shown));
+    const sentences = shownText.split(/(?<=\.)\s+/).filter(Boolean);
+    const mid = Math.max(1, Math.ceil(sentences.length / 2));
+    const leftPage = sentences.slice(0, mid).join(' ');
+    const rightPage = sentences.slice(mid).join(' ');
+    ctx.fillStyle = '#f7efda'; ctx.font = '22px Georgia, serif';
+    if (rightPage) {
+      wrapText(ctx, leftPage, x + 20, y + 70, 272, 27);
+      wrapText(ctx, rightPage, x + 316, y + 70, 272, 27);
+      ctx.strokeStyle = 'rgba(216,189,119,0.5)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x + 304, y + 54); ctx.lineTo(x + 304, y + 184); ctx.stroke();
+    } else {
+      wrapText(ctx, leftPage, x + 20, y + 70, w - 40, 27);
+    }
+    // Nori's reaction rides as the panel footer once the entry is fully shown.
+    const footer = this.lines[this.index + 1];
+    if (footer && this.shown >= text.length) {
+      ctx.fillStyle = '#d8bd77'; ctx.font = 'bold 17px Georgia, serif';
+      const prefix = footer[0] + ' — ';
+      ctx.fillText(prefix, x + 20, y + h - 18);
+      const prefixWidth = ctx.measureText(prefix).width;
+      ctx.fillStyle = '#e8dcc0'; ctx.font = 'italic 18px Georgia, serif';
+      ctx.fillText(footer[1], x + 20 + prefixWidth, y + h - 18, w - 130 - prefixWidth);
+    }
+    ctx.fillStyle = 'rgba(216,189,119,0.85)'; ctx.font = '15px system-ui, sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText('click ▸', x + w - 16, y + h - 18);
   }
 }
 

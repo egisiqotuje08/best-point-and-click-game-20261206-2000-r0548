@@ -6,32 +6,25 @@ import { bramGreeting, endingRecap, logbookEntry, bramRemembers } from './npc-me
 // (silver fish) or tradeButtonForKey (lucky button); then unlock -> oil -> rag -> light. ---
 
 export function feedGullForKey(s, api) {
-  s.memory.fedGull = true;
-  s.memory.keyDropped = true;
-  api.inv.remove('fish');
-  api.sound.gull();
+  s.memory.fedGull = true; s.memory.keyDropped = true;
+  api.inv.remove('fish'); api.sound.gull();
   return api.say([
-    ['Nori', 'One silver fish. No chasing, no claws. Just supper.'],
-    ['Gull', 'Kree! …Kree.'],
+    ['Nori', 'One silver fish. No chasing, no claws. Just supper.'], ['Gull', 'Kree! …Kree.'],
     ['Nori', 'He dropped something brass by the post. A key, traded fair.'],
   ]);
 }
 
 export function tradeButtonForKey(s, api) {
-  s.memory.buttonTraded = true;
-  s.memory.keyDropped = true;
-  api.inv.remove('button');
-  api.sound.gull();
+  s.memory.buttonTraded = true; s.memory.keyDropped = true;
+  api.inv.remove('button'); api.sound.gull();
   return api.say([
-    ['Nori', 'A shiny button for you, good gull. Brass for brass — a fair trade.'],
-    ['Gull', 'Kree! A fine bright treasure.'],
+    ['Nori', 'A shiny button for you, good gull. Brass for brass — a fair trade.'], ['Gull', 'Kree! A fine bright treasure.'],
     ['Nori', 'He drops the key by the post, then struts off wearing Bram’s luck.'],
   ]);
 }
 
 export function unlockLampRoomDoor(s, api) {
-  s.memory.unlocked = true;
-  api.sound.unlock();
+  s.memory.unlocked = true; api.sound.unlock();
   return api.say([['Nori', 'The key turns like it remembers the lock. Click. The lamp room is open.']]);
 }
 
@@ -72,10 +65,29 @@ export function readKeepersLogbook(s, api) {
   return api.say(logbookEntry(s.memory));
 }
 
+// takeKeepsake — the gull's parting gift on the dock after the lamp is lit: a silver
+// scale on the trade route, a polished bottle cap on the fish route. Bram's closing
+// line differs per route, so the choice echoes past the ending dialogue.
+export function takeKeepsake(s, api) {
+  s.memory.keepsakeTaken = true; api.sound.pickup();
+  if (s.memory.buttonTraded) {
+    api.inv.add('scale');
+    return api.say([
+      ['Nori', 'A silver scale, left on the dock like a receipt.'],
+      ['Bram', 'A silver scale for a silver button. He trades fair to the end, that one.'],
+      ['Nori', 'The gull hoards bright things — and pays his debts in shine.'],
+    ]);
+  }
+  api.inv.add('cap');
+  return api.say([
+    ['Nori', 'A bottle cap, polished bright. The gull’s treasure, offered in thanks.'],
+    ['Bram', 'A bottle cap? Ha! He hoards bright things still. Keep it, cat — you earned his respect.'],
+    ['Nori', 'Supper for a key, and a cap for luck. Fair harbor arithmetic.'],
+  ]);
+}
+
 export function takeLuckyButton(s, api) {
-  s.memory.tookButton = true;
-  api.inv.add('button');
-  api.sound.pickup();
+  s.memory.tookButton = true; api.inv.add('button'); api.sound.pickup();
   return api.say([['Nori', 'Bram’s lucky button. The gull might trade the key for its shine — or I could keep it for luck.']]);
 }
 
@@ -106,9 +118,7 @@ const harborHotspots = [
     act: (s, item, api) => {
       const m = s.memory;
       if (item === 'button' && !m.keyDropped) return tradeButtonForKey(s, api);
-      if (item === 'button') return api.say([['Nori', m.buttonTraded
-        ? 'He already wears the button I traded him. That shine is his now.'
-        : 'He already traded the key for supper. The button stays with me — for luck.']]);
+      if (item === 'button') return api.say([['Nori', m.buttonTraded ? 'He already wears the button I traded him. That shine is his now.' : 'He already traded the key for supper. The button stays with me — for luck.']]);
       if (item === 'rag') { m.ragToGull = true;
         return api.say([['Nori', 'He gives the rag a doubtful peck. Not shiny enough — a silver fish, or Bram’s button, might tempt him.']]); }
       if (item === 'fish') {
@@ -119,9 +129,7 @@ const harborHotspots = [
       if (m.fedGull) return api.say([['Nori', 'He preens like he invented kindness. We are friends now.']]);
       return api.say([
         ['Nori', 'The gull sits on Bram’s key like it is an egg. He is not evil. He is hungry.'],
-        ['Nori', m.knowsButton
-          ? 'Bram’s logbook says he trades for shine — silver fish, or the lucky button.'
-          : 'Bram said he loves something silver. There is a bucket on the dock — and a logbook on his bench.'],
+        ['Nori', m.knowsButton ? 'Bram’s logbook says he trades for shine — silver fish, or the lucky button.' : 'Bram said he loves something silver. There is a bucket on the dock — and a logbook on his bench.'],
       ]);
     },
   },
@@ -129,9 +137,7 @@ const harborHotspots = [
     id: 'key', x: 492, y: 478, w: 44, h: 30, walkX: 500,
     visible: s => s.memory.keyDropped && !s.memory.gotKey, label: () => 'Take Brass Key',
     act: (s, item, api) => {
-      s.memory.gotKey = true;
-      api.inv.add('key');
-      api.sound.pickup();
+      s.memory.gotKey = true; api.inv.add('key'); api.sound.pickup();
       return api.say([['Nori', 'The brass key, still warm from the gull. The lamp room door will open now.']]);
     },
   },
@@ -140,15 +146,11 @@ const harborHotspots = [
     label: s => s.memory.keyDropped ? 'Look in Bucket' : s.memory.knowsSilver ? 'Take Fish' : 'Look in Bucket',
     act: (s, item, api) => {
       const m = s.memory;
-      if (m.keyDropped) return api.say([['Nori', m.buttonTraded
-        ? 'The treaty is signed in brass; the gull has his button, and this fish can stay.'
-        : 'Empty. One fish was the whole treaty, and it worked.']]);
+      if (m.keyDropped) return api.say([['Nori', m.buttonTraded ? 'The treaty is signed in brass; the gull has his button, and this fish can stay.' : 'Empty. One fish was the whole treaty, and it worked.']]);
       if (api.inv.has('fish')) return api.say([['Nori', 'One fish is enough for one gull. Probably.']]);
       if (!m.knowsSilver) { m.sawFish = true;
         return api.say([['Nori', 'A silver fish glints beneath the bucket’s shadow. Bram’s logbook on the bench might say who wants it.']]); }
-      m.sawFish = true;
-      api.inv.add('fish');
-      api.sound.pickup();
+      m.sawFish = true; api.inv.add('fish'); api.sound.pickup();
       return api.say([['Nori', 'A silver fish, fresh from the bucket. Gull diplomacy, ready.']]);
     },
   },
@@ -224,8 +226,7 @@ const lampHotspots = [
     id: 'telescope', optional: true, x: 930, y: 240, w: 140, h: 190, walkX: 900,
     label: () => 'Look through Telescope',
     act: (s, item, api) => {
-      s.memory.sawShip = true;
-      api.sound.click();
+      s.memory.sawShip = true; api.sound.click();
       return api.say([
         ['Nori', 'Through the brass tube: a ship, riding low, turning toward the rocks.'],
         ['Nori', 'Her bell rings twice. She is counting on this light. Hurry, paws.'],
@@ -237,9 +238,7 @@ const lampHotspots = [
     label: s => s.memory.tookMatches ? 'Look in Drawer' : 'Open Drawer',
     act: (s, item, api) => {
       if (!s.memory.tookMatches) {
-        s.memory.tookMatches = true;
-        api.inv.add('matches');
-        api.sound.pickup();
+        s.memory.tookMatches = true; api.inv.add('matches'); api.sound.pickup();
         return api.say([['Nori', 'Matches, dry and ready. Bram keeps them where the lamp can find them.']]);
       }
       return api.say([['Nori', 'Charts, twine, and spare wicks. No more matches.']]);
@@ -290,5 +289,11 @@ const endHotspots = [
     id: 'ship', x: 272, y: 340, w: 244, h: 122, walkX: 430,
     label: () => 'Watch the Ship',
     act: (s, item, api) => api.say([['Nori', 'She slides past the rocks, bell ringing thanks into the dark. We did that.']]),
+  },
+  {
+    id: 'keepsake', x: 540, y: 466, w: 46, h: 32, walkX: 545,
+    visible: s => s.memory.litLamp && !s.memory.keepsakeTaken,
+    label: s => s.memory.buttonTraded ? 'Take Silver Scale' : 'Take Bottle Cap',
+    act: (s, item, api) => takeKeepsake(s, api),
   },
 ];

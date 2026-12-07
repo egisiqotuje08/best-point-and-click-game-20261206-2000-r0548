@@ -103,3 +103,34 @@ Model penulis: openai-gpt6-astra (Multos). r3 closes C2 with consequential choic
 Verification: Node test 89/89 steps pass, 0 failures (both routes to ending, 3 ending
 variants, 6 failure flags, logbook deductions); no file >300 lines; zero external URLs
 in game/; dossier sha256 identical across 2 runs (49f2be93…); main.ts validation passed.
+
+## Submit ke-2 r4 (7 Dec 2026, builder revision round 4)
+
+Coordinator gate on r3: duel BT 0.9775 pass; prejudge GPT median 9.4 < 9.9 — visual
+evidence named (logbook clue in play, click-to-walk moment, failure response, route
+consequence beyond dialogue+sprite). Model penulis: openai-gpt6-astra (Multos :18091;
+upstream 429 at 07:12 WIB cleared 07:17 WIB, generation 32.8s). Gate cap is 4
+screenshots (judge sheet = 1 large + 3 small), so the five requested evidences are
+merged: fail staged in the lamp room (lamp + failure in one frame), end staged on the
+trade route (gull wearing button + collectible in one frame).
+
+- shot=logbook: real logbook act opens a two-page Keeper's Logbook panel (left page
+  "The gull hoards bright things. Silver turns his head…" + button, right page lamp
+  order, Nori footer); cat frozen mid-stride toward the bench (walkPhase 1.57, front
+  paw lifted — drawCatNori now lifts paws while walking); verb cursor + hover outline
+  on the logbook hotspot; "Take Lucky Button" pill already open. Shot staging freezes
+  movement so the stride survives to the captured frame.
+- shot=fail: real premature act (rag on dry lens) in the lamp room — wipedBeforeOil
+  dialogue "The rag only smears dry salt. Oil first, as the logbook says…", rag still
+  selected in inventory, "Clean Lens with Rag" cursor, "the lamp is dry" chip.
+- Route keepsake: after the lamp is lit the gull leaves a collectible on the dock —
+  Silver Scale (trade route) or Bottle Cap (fish route), hotspot "Take Silver Scale"
+  / "Take Bottle Cap" -> inventory item + distinct Bram closing line per route
+  ("trades fair to the end" vs "hoards bright things still"); endingRecap points at
+  the glint; objective chip tracks it. End shot shows the trade-route scale glinting.
+- Screenshots: 1-start (cover), 2-logbook, 3-fail, 4-end; r3 gull/play shots retired
+  (evidence merged above). Contact-sheet preview checked at judge scale.
+Verification: Node test 109/109 steps pass, 0 failures (r4 adds logbook clue text,
+fail-act equivalence, both keepsakes taken, Bram lines differ, glint recap); no file
+>300 lines (puzzles.js 299); zero external URLs in game/; dossier sha256 identical
+across 2 runs (3610cde3…); main.ts validation passed (4 screenshots, all <256 KiB).

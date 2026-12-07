@@ -8,7 +8,7 @@ export function createMemory() {
     sawFish: false, readLogbook: false, logbookFinal: false, tookButton: false,
     knowsSilver: false, knowsButton: false, keyDropped: false, buttonTraded: false,
     triedLockedDoor: false, wipedBeforeOil: false, litBeforeClean: false,
-    ragToGull: false, fishToLens: false, drawerEarly: false,
+    ragToGull: false, fishToLens: false, drawerEarly: false, keepsakeTaken: false,
   };
 }
 
@@ -16,7 +16,7 @@ const rememberedDeeds = {
   fedGull: 'fedGull', gotKey: 'gotKey', unlocked: 'unlocked', sawShip: 'sawShip',
   cleanedLens: 'cleanedLens', litLamp: 'litLamp', tookButton: 'tookButton',
   buttonTraded: 'buttonTraded', keyDropped: 'keyDropped', knowsSilver: 'knowsSilver',
-  knowsButton: 'knowsButton', readLogbook: 'readLogbook',
+  knowsButton: 'knowsButton', readLogbook: 'readLogbook', keepsakeTaken: 'keepsakeTaken',
 };
 
 // bramRemembers(m, deed) — true when Bram has witnessed (or heard of) the deed.
@@ -96,7 +96,7 @@ export function logbookEntry(m) {
   } else if (m.keyDropped) {
     entry = 'The brass key lies down by the post. The oil can is by the cottage steps; fill the lamp before polishing the lens with the rag.';
   } else {
-    entry = 'The gull trades his brass key for shine: silver fish in the dock bucket, or Bram’s lucky button in the bench drawer. For the lens, oil first, then rag—rag on dry salt only smears—then matches from the lamp-room drawer.';
+    entry = 'The gull hoards bright things. Silver turns his head: a silver fish in the dock bucket, or Bram’s lucky button in the bench drawer. For the lens, oil first, then rag—rag on dry salt only smears—then matches from the lamp-room drawer.';
   }
   const noriLine = m.litLamp
     ? 'The beam is bright; now watch the ship pass safely.'
@@ -132,6 +132,7 @@ export function endingRecap(m) {
   } else if (!m.buttonTraded) {
     lines.push(['Bram', 'No lucky button tonight — just a cat, a rag, and a stubborn light. Luck enough.']);
   }
+  if (!m.keepsakeTaken) lines.push(['Nori', 'Wait — something bright glints on the dock by the gull’s post.']);
   lines.push(['Bram', 'The ship is past the rocks, safe. Forty years, and tonight the cat kept the light.']);
   lines.push(['Nori', 'Somebody had to. Now — about that fish you promised.']);
   return lines;

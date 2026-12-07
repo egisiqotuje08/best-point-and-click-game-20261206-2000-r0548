@@ -34,6 +34,7 @@ function setStatus(text) { document.getElementById('status').textContent = text;
 
 function objective() {
   const m = state.memory;
+  if (m.litLamp && !m.keepsakeTaken) return 'Goal: something bright glints by the gull’s post.';
   if (m.litLamp) return 'The light keeps. The ship is safe.';
   if (state.scene === 'lamp') {
     if (!m.filledLamp) return 'Goal: fill the lamp with oil.';
@@ -186,13 +187,17 @@ function drawObjective() {
 function frame(now) {
   const dt = Math.min(0.05, (now - (frame.last || now)) / 1000); frame.last = now;
   if (!shot) t += dt;
-  if (state.targetX !== null) {
-    const d = state.targetX - state.catX, step = (state.runSpeed ? 900 : 560) * dt;
-    if (Math.abs(d) <= step) {
-      state.catX = state.targetX; state.targetX = null; state.walking = false; state.runSpeed = false;
-      if (state.pending) { const p = state.pending; state.pending = null; p(); }
-    } else { state.catX += Math.sign(d) * step; state.walking = true; state.walkPhase += dt * 11; }
-  } else state.walking = false;
+  // Screenshot staging freezes movement: the staged walk pose (mid-stride, tail sway)
+  // must survive to the captured frame instead of integrating to the target.
+  if (!shot) {
+    if (state.targetX !== null) {
+      const d = state.targetX - state.catX, step = (state.runSpeed ? 900 : 560) * dt;
+      if (Math.abs(d) <= step) {
+        state.catX = state.targetX; state.targetX = null; state.walking = false; state.runSpeed = false;
+        if (state.pending) { const p = state.pending; state.pending = null; p(); }
+      } else { state.catX += Math.sign(d) * step; state.walking = true; state.walkPhase += dt * 11; }
+    } else state.walking = false;
+  }
   dialogue.tick(dt);
   drawScene(ctx, state, t);
   drawHotspotMarkers();
@@ -203,7 +208,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-// applyShot stages a deterministic scene for screenshots (shots.json: start / play / end).
+// applyShot stages a deterministic scene for screenshots (shots.json: start / logbook / fail / end).
 function applyShot() {
   t = 2.5;
   if (shot === 'start') {
@@ -212,29 +217,29 @@ function applyShot() {
     inv.items = ['lantern', 'rag']; inv.selected = null;
     mx = 664; my = 462; hover = hotspotUnderCursor(mx, my);
     api.say([['Bram', 'The gull holds my key, Nori. Silver fish — or trade my lucky button. The logbook on the bench tells both.']]);
-  } else if (shot === 'gull') {
-    Object.assign(state.memory, { metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true, tookButton: true, buttonTraded: true, keyDropped: true, gotKey: false });
+  } else if (shot === 'logbook') {
+    // Real logbook action, cat frozen mid-stride toward the bench: clue in play,
+    // click-to-walk pose, verb cursor and hover outline in one frame.
+    state.scene = 'harbor';
     inv.items = ['lantern', 'rag']; inv.selected = null;
-    state.scene = 'harbor'; state.catX = 430;
-    const keyHotspot = visibleHotspots().find(h => h.label(state, null) === 'Take Brass Key');
-    if (keyHotspot) {
-      mx = keyHotspot.x + keyHotspot.w / 2;
-      my = keyHotspot.y + keyHotspot.h / 2;
-    }
-    hover = hotspotUnderCursor(mx, my);
-    api.say([['Bram', 'He wears my luck now! Ha — fair trade. Take the key, cat.']]);
-  } else if (shot === 'play') {
-    Object.assign(state.memory, { metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true, fedGull: true, keyDropped: true, gotKey: true, unlocked: true, tookOil: true, filledLamp: true, tookMatches: true, sawShip: true });
-    inv.items = ['lantern', 'rag', 'key', 'matches']; inv.selected = 'rag';
-    state.scene = 'lamp'; state.catX = 466;
+    state.catX = 475; state.catDir = 1; state.walking = true; state.walkPhase = 1.57; state.targetX = 758;
+    mx = 745; my = 460; hover = hotspotUnderCursor(mx, my);
+    visibleHotspots().find(h => h.id === 'logbook').act(state, null, api);
+  } else if (shot === 'fail') {
+    // Real premature action: rag on a dry lens. The failure dialogue, the wrong
+    // item still selected, and the lamp-room state all come from the act itself.
+    Object.assign(state.memory, { metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true, fedGull: true, keyDropped: true, gotKey: true, unlocked: true, tookOil: true, sawShip: true });
+    inv.items = ['lantern', 'rag', 'key', 'oil']; inv.selected = 'rag';
+    state.scene = 'lamp'; state.catX = 520;
     mx = 660; my = 260; hover = hotspotUnderCursor(mx, my);
-    api.say([['Nori', 'Oil in. Now polish the lens — salt fog would scatter the light.']]);
+    visibleHotspots().find(h => h.id === 'lamp').act(state, 'rag', api);
+    inv.selected = 'rag';
   } else if (shot === 'end') {
-    Object.assign(state.memory, { metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true, tookButton: true, buttonTraded: true, keyDropped: true, gotKey: true, unlocked: true, tookOil: true, filledLamp: true, cleanedLens: true, tookMatches: true, sawShip: true, litLamp: true, fedGull: false });
+    Object.assign(state.memory, { metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true, tookButton: true, buttonTraded: true, keyDropped: true, gotKey: true, unlocked: true, tookOil: true, filledLamp: true, cleanedLens: true, tookMatches: true, sawShip: true, litLamp: true, fedGull: false, keepsakeTaken: false });
     inv.items = ['lantern', 'rag', 'key']; inv.selected = null;
-    state.scene = 'end'; state.catX = 520;
-    mx = 664; my = 462; hover = hotspotUnderCursor(mx, my);
-    api.say([['Bram', 'He wears my luck now — fair trade, the light is lit. The ship is past the rocks, safe.']]);
+    state.scene = 'end'; state.catX = 455;
+    mx = 563; my = 482; hover = hotspotUnderCursor(mx, my);
+    api.say([['Bram', 'He wears my luck now — fair trade, the light is lit. And look — he left you something bright.']]);
   } else {
     api.say([
       ['Nori', 'Dusk. The lighthouse lamp has gone dark, and a ship is coming.'],

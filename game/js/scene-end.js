@@ -48,6 +48,52 @@ export function paintEndingScene(ctx, s, t) {
   // Gulls circling in the beam light.
   gullSilhouette(ctx, 560 + Math.sin(t * 0.5) * 30, 210, 1.1, t * 2.2);
   gullSilhouette(ctx, 640 + Math.cos(t * 0.4) * 26, 250, 0.8, t * 2.7 + 1);
+  // The gull's keepsake glints on the dock until taken: a silver scale for the trade
+  // route, a polished bottle cap for the fish route (hotspot 'keepsake', 540..586).
+  if (s.memory.litLamp && !s.memory.keepsakeTaken) {
+    ctx.save();
+    const glow = ctx.createRadialGradient(563, 484, 2, 563, 484, 30);
+    glow.addColorStop(0, 'rgba(255,233,168,0.55)'); glow.addColorStop(1, 'rgba(255,233,168,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(563, 484, 30, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.35 + Math.sin(t * 3) * 0.08;
+    ctx.fillStyle = '#f4df9a';
+    ctx.beginPath(); ctx.ellipse(563, 493, 20, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+    if (s.memory.buttonTraded) {
+      ctx.fillStyle = '#eef5fb'; ctx.strokeStyle = '#7e97ab'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(563, 468); ctx.quadraticCurveTo(581, 477, 575, 488);
+      ctx.quadraticCurveTo(571, 495, 563, 496); ctx.quadraticCurveTo(555, 495, 551, 488);
+      ctx.quadraticCurveTo(545, 477, 563, 468); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#a9bfd1'; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(554, 483); ctx.quadraticCurveTo(563, 487, 572, 483);
+      ctx.moveTo(556, 489); ctx.quadraticCurveTo(563, 492, 570, 489);
+      ctx.moveTo(559, 493); ctx.quadraticCurveTo(563, 495, 567, 493);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#c6d1d7'; ctx.strokeStyle = '#edf3f4'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(563, 484, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#b3402e'; ctx.strokeStyle = '#78291f'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(563, 484, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#e9876c';
+      ctx.beginPath();
+      for (let i = 0; i < 12; i += 1) {
+        const a = (Math.PI * 2 * i) / 12;
+        ctx.moveTo(563 + Math.cos(a) * 9, 484 + Math.sin(a) * 9);
+        ctx.lineTo(563 + Math.cos(a) * 12, 484 + Math.sin(a) * 12);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 0.95; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+    const glint = 3 + Math.sin(t * 5) * 1.5;
+    ctx.beginPath();
+    ctx.moveTo(563 - glint, 476); ctx.lineTo(563 + glint, 476);
+    ctx.moveTo(563, 476 - glint); ctx.lineTo(563, 476 + glint);
+    ctx.stroke();
+    ctx.restore();
+  }
   drawKeeperBram(ctx, 660, 500, t);
   drawCatNori(ctx, s.catX, 512, s.catDir, s.walkPhase, s.walking);
   ctx.fillStyle = 'rgba(6,14,26,0.85)';

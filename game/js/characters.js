@@ -14,13 +14,17 @@ export function drawCatNori(ctx, x, y, dir, phase, walking) {
   ctx.beginPath(); ctx.moveTo(-24, -28); ctx.quadraticCurveTo(-46, -42, -41, -66 + tail); ctx.stroke();
   ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 6;
   ctx.beginPath(); ctx.moveTo(-42, -58 + tail); ctx.quadraticCurveTo(-41, -63 + tail, -41, -66 + tail); ctx.stroke();
-  // Legs with paws.
+  // Legs with paws; while walking the front paws lift in turn, so the stride
+  // reads even in a still frame (click-to-walk evidence).
   const leg = walking ? Math.sin(phase) * 9 : 0;
+  const liftA = walking ? Math.max(0, Math.sin(phase)) * 7 : 0;
+  const liftB = walking ? Math.max(0, -Math.sin(phase)) * 7 : 0;
   ctx.fillStyle = '#d96f1e';
-  ctx.fillRect(-21 + leg * 0.4, -13, 8, 15); ctx.fillRect(12 - leg * 0.4, -13, 8, 15);
-  ctx.fillRect(-21 - leg * 0.4, -13, 8, 15); ctx.fillRect(12 + leg * 0.4, -13, 8, 15);
+  ctx.fillRect(-21 + leg * 0.4, -13, 8, 15); ctx.fillRect(12 - leg * 0.4, -13 - liftB, 8, 15 - liftB);
+  ctx.fillRect(-21 - leg * 0.4, -13, 8, 15); ctx.fillRect(12 + leg * 0.4, -13 - liftA, 8, 15 - liftA);
   ctx.fillStyle = '#ffe9a8';
-  ctx.fillRect(-21 + leg * 0.4, -3, 8, 4); ctx.fillRect(12 - leg * 0.4, -3, 8, 4);
+  ctx.fillRect(-21 + leg * 0.4, -3, 8, 4); ctx.fillRect(12 - leg * 0.4, -3 - liftB, 8, 4);
+  ctx.fillRect(12 + leg * 0.4, -3 - liftA, 8, 4);
   // Body with tabby stripes and a cream chest.
   ctx.fillStyle = '#f08c2e'; ctx.beginPath(); ctx.ellipse(0, -24, 31, 18, 0, 0, 7); ctx.fill();
   ctx.strokeStyle = '#c85f14'; ctx.lineWidth = 3.5;

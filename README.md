@@ -28,7 +28,9 @@ key, and a ship is coming toward the rocks. Relight the lighthouse before full d
    Premature moves answer in-story: a rag on dry salt only smears, a match on a
    fogged lens scatters.
 5. Light the lamp. Bram remembers everything you did — which route you chose, what
-   you traded — and the ending recap says so in three variants.
+   you traded — and the ending recap says so in three variants. Then the gull leaves
+   a keepsake on the dock: a **Silver Scale** if you traded the button, a polished
+   **Bottle Cap** if you fed him — Bram's closing line differs for each.
 
 ## Run it
 
@@ -49,8 +51,8 @@ Or open `game/index.html` directly in a desktop browser.
 - `game/js/scene-end.js` — paints the ending: lit beam, ship safe past the rocks
 - `game/js/characters.js` — character painters: Nori, Keeper Bram, the gull
 - `game/js/paint-kit.js` — shared paint helpers: sky, sea, lighthouse, shadows
-- `game/js/dialogue.js` — dialogue box, 120 char/s typewriter
-- `game/js/inventory.js` — inventory strip and item icons
+- `game/js/dialogue.js` — dialogue box, 120 char/s typewriter, two-page logbook panel
+- `game/js/inventory.js` — inventory strip and item icons (incl. Silver Scale / Bottle Cap keepsakes)
 - `game/js/npc-memory.js` — Bram's memory (`bramRemembers`), logbook entries, ending recap
 - `game/js/puzzles.js` — named story puzzles (`feedGullForKey`, `lightTheLamp`, …) and hotspots
 - `game/js/audio.js` — generated WebAudio sounds

@@ -10,6 +10,8 @@ export const ITEMS = {
   key: { name: 'Brass Key', verb: 'Use Brass Key' },
   matches: { name: 'Matches', verb: 'Use Matches' },
   button: { name: "Bram's Lucky Button", verb: 'Use Button' },
+  scale: { name: 'Silver Scale', verb: 'Look at Silver Scale' },
+  cap: { name: 'Bottle Cap', verb: 'Look at Bottle Cap' },
 };
 
 export class Inventory {
@@ -92,6 +94,34 @@ export function drawItemIcon(ctx, id, cx, cy) {
     for (const [x, y] of [[-4, -4], [4, -4], [-4, 4], [4, 4]]) {
       ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill();
     }
+  } else if (id === 'scale') { // gull's trade keepsake: a silver fish scale, ridged, glinting
+    ctx.fillStyle = '#dfe9f2'; ctx.strokeStyle = '#92aabd'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -18); ctx.quadraticCurveTo(19, -5, 13, 10);
+    ctx.quadraticCurveTo(8, 20, 0, 21); ctx.quadraticCurveTo(-8, 20, -13, 10);
+    ctx.quadraticCurveTo(-19, -5, 0, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-10, 1); ctx.quadraticCurveTo(0, 4, 10, 1);
+    ctx.moveTo(-8, 8); ctx.quadraticCurveTo(0, 11, 8, 8);
+    ctx.moveTo(-5, 14); ctx.quadraticCurveTo(0, 16, 5, 14);
+    ctx.stroke();
+    ctx.strokeStyle = '#ffffff';
+    ctx.beginPath(); ctx.moveTo(-5, -9); ctx.lineTo(5, -9); ctx.moveTo(0, -14); ctx.lineTo(0, -4); ctx.stroke();
+  } else if (id === 'cap') { // gull's fish-route keepsake: a polished bottle cap, red top, silver rim
+    ctx.fillStyle = '#c6d1d7'; ctx.strokeStyle = '#edf3f4'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#b3402e'; ctx.strokeStyle = '#78291f'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#e9876c';
+    ctx.beginPath();
+    for (let i = 0; i < 12; i += 1) {
+      const a = (Math.PI * 2 * i) / 12;
+      ctx.moveTo(Math.cos(a) * 13, Math.sin(a) * 13);
+      ctx.lineTo(Math.cos(a) * 16, Math.sin(a) * 16);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-4, -6); ctx.lineTo(4, -6); ctx.moveTo(0, -10); ctx.lineTo(0, -2); ctx.stroke();
   }
   ctx.restore();
 }

@@ -96,8 +96,9 @@ export function drawKeeperBram(ctx, x, y, t) {
   ctx.restore();
 }
 
-// drawGull — the key thief: white body, orange beak, hops once fed.
-export function drawGull(ctx, x, y, t, fed) {
+// drawGull — the key thief: white body, orange beak, hops once fed or traded with;
+// wearingButton hangs Bram's traded lucky button on its chest, glinting.
+export function drawGull(ctx, x, y, t, fed, wearingButton) {
   ctx.save(); ctx.translate(x, y); ctx.scale(1.3, 1.3);
   const hop = fed ? Math.abs(Math.sin(t * 3)) * 4 : 0; ctx.translate(0, -hop);
   ctx.fillStyle = '#ff8f3d'; ctx.fillRect(-4, -4, 3, 5); ctx.fillRect(4, -4, 3, 5); // feet
@@ -111,5 +112,23 @@ export function drawGull(ctx, x, y, t, fed) {
   ctx.fillStyle = '#c85f14'; ctx.beginPath(); ctx.arc(33, -17.5, 1.6, 0, 7); ctx.fill();
   ctx.fillStyle = '#14202e'; ctx.beginPath(); ctx.arc(19, -22, 2.1, 0, 7); ctx.fill();
   ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(19.8, -22.8, 0.8, 0, 7); ctx.fill();
+  if (wearingButton) {
+    // A tiny cord hangs the traded button at the gull's chest.
+    ctx.strokeStyle = '#8e6a3d'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(11, -19); ctx.quadraticCurveTo(12, -14, 10, -10); ctx.stroke();
+    const bx = 10, by = -8;
+    ctx.fillStyle = '#b8873f'; ctx.beginPath(); ctx.arc(bx, by, 4.5, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#f2cf73'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = '#493a2b';
+    for (const [hx, hy] of [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]]) {
+      ctx.beginPath(); ctx.arc(bx + hx, by + hy, 0.65, 0, 7); ctx.fill();
+    }
+    const glint = 0.55 + (Math.sin(t * 5) + 1) * 0.2;
+    ctx.strokeStyle = `rgba(255,245,195,${glint})`; ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(bx + 8, by - 8); ctx.lineTo(bx + 8, by - 3);
+    ctx.moveTo(bx + 5.5, by - 5.5); ctx.lineTo(bx + 10.5, by - 5.5);
+    ctx.stroke();
+  }
   ctx.restore();
 }

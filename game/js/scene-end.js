@@ -1,7 +1,7 @@
 // scene-end.js — paints the ending: the lit beam sweeping the water, the ship safe past the rocks.
 // One job: the ending scene, composed from the shared harbor props.
 import { sky, sea, lighthouse, shadow, sceneTitle, gullSilhouette } from './paint-kit.js';
-import { drawCatNori, drawKeeperBram } from './characters.js';
+import { drawCatNori, drawKeeperBram, drawGull } from './characters.js';
 import { lanternPost, crate, barrel, cottage, dock } from './scene-harbor.js';
 
 export function paintEndingScene(ctx, s, t) {
@@ -42,6 +42,9 @@ export function paintEndingScene(ctx, s, t) {
   shadow(ctx, 552, 518, 22);
   ctx.strokeStyle = '#c9b18a'; ctx.lineWidth = 4;
   for (const rr of [16, 11, 6]) { ctx.beginPath(); ctx.ellipse(552, 512, rr, rr * 0.45, 0, 0, 7); ctx.stroke(); }
+  // The gull on its post, wearing Bram's button when the trade route was taken.
+  ctx.fillStyle = '#4a3626'; ctx.fillRect(466, 402, 14, 88); ctx.fillRect(448, 410, 50, 7);
+  drawGull(ctx, 474, 402, t, s.memory.fedGull || s.memory.buttonTraded, s.memory.buttonTraded);
   // Gulls circling in the beam light.
   gullSilhouette(ctx, 560 + Math.sin(t * 0.5) * 30, 210, 1.1, t * 2.2);
   gullSilhouette(ctx, 640 + Math.cos(t * 0.4) * 26, 250, 0.8, t * 2.7 + 1);

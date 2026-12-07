@@ -41,8 +41,10 @@ function objective() {
     if (!m.tookMatches) return 'Goal: find matches (try the drawer).';
     return 'Goal: light the lamp.';
   }
-  if (!m.metBram) return 'Goal: talk to Keeper Bram.';
-  if (!m.fedGull) return 'Goal: the gull has the key. Bram says he loves something silver.';
+  if (!m.keyDropped) {
+    if (!m.metBram && !m.readLogbook) return 'Goal: talk to Bram — or read his logbook on the bench.';
+    return 'Goal: win the key — silver fish for the gull, or trade Bram\'s lucky button.';
+  }
   if (!m.gotKey) return 'Goal: take the brass key by the post.';
   if (!m.unlocked) return 'Goal: unlock the lamp room door with the key.';
   return 'Goal: climb to the lamp room.';
@@ -103,29 +105,44 @@ function resetGame() {
 
 // drawHotspotMarkers makes usable things glow and names their verb at all times,
 // so a still screenshot already shows three hotspots and what each one answers.
+// Marker priority: essential hotspots get the full gold ring and 17px pill;
+// optional ones (logbook, telescope, window) get a smaller, dimmer ring and 14px pill.
 function drawHotspotMarkers() {
   for (const h of visibleHotspots()) {
+    const optional = !!h.optional;
     const cx = h.x + h.w / 2, cy = h.y - 8;
     const pulse = 0.65 + Math.sin(t * 3 + cx) * 0.25;
-    ctx.fillStyle = `rgba(255,196,86,${pulse * 0.35})`;
-    ctx.beginPath(); ctx.arc(cx, cy, 17 + Math.sin(t * 3 + cx) * 3, 0, 7); ctx.fill();
-    ctx.fillStyle = `rgba(255,196,86,${pulse})`;
-    ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, 7); ctx.fill();
-    ctx.strokeStyle = `rgba(255,233,168,${pulse})`; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(cx, cy, 12 + Math.sin(t * 3 + cx) * 2.5, 0, 7); ctx.stroke();
+    if (optional) {
+      ctx.fillStyle = `rgba(255,196,86,${pulse * 0.16})`;
+      ctx.beginPath(); ctx.arc(cx, cy, 12 + Math.sin(t * 3 + cx) * 2, 0, 7); ctx.fill();
+      ctx.fillStyle = `rgba(255,196,86,${pulse * 0.45})`;
+      ctx.beginPath(); ctx.arc(cx, cy, 4, 0, 7); ctx.fill();
+      ctx.strokeStyle = `rgba(255,233,168,${pulse * 0.45})`; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, 8, 0, 7); ctx.stroke();
+    } else {
+      ctx.fillStyle = `rgba(255,196,86,${pulse * 0.35})`;
+      ctx.beginPath(); ctx.arc(cx, cy, 17 + Math.sin(t * 3 + cx) * 3, 0, 7); ctx.fill();
+      ctx.fillStyle = `rgba(255,196,86,${pulse})`;
+      ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, 7); ctx.fill();
+      ctx.strokeStyle = `rgba(255,233,168,${pulse})`; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cx, cy, 12 + Math.sin(t * 3 + cx) * 2.5, 0, 7); ctx.stroke();
+    }
     // Always-readable verb pill above the marker (below the hotspot when it would hit the title).
     const text = h.label(state, inv.selected);
-    ctx.font = 'bold 17px system-ui, sans-serif';
+    ctx.font = optional ? 'bold 14px system-ui, sans-serif' : 'bold 17px system-ui, sans-serif';
     const w = ctx.measureText(text).width + 20;
     let px = Math.max(6, Math.min(cx - w / 2, W - w - 6));
     let py = cy - 44;
+    if (h.pillBelow) py = h.y + h.h + 8; // crowded spots: pill under the hotspot instead
     if (py < 66 && cx < 560) py = h.y + h.h + 8;
     if (py < 6) py = 6;
+    const pillH = optional ? 26 : 30;
     ctx.fillStyle = hover === h ? 'rgba(90,61,18,0.95)' : 'rgba(8,18,34,0.88)';
-    roundRect(ctx, px, py, w, 30, 8); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,196,86,0.9)'; ctx.lineWidth = 1.8; ctx.stroke();
-    ctx.fillStyle = '#f4ecd8'; ctx.textAlign = 'center';
-    ctx.fillText(text, px + w / 2, py + 21);
+    roundRect(ctx, px, py, w, pillH, 8); ctx.fill();
+    ctx.strokeStyle = optional ? 'rgba(200,180,140,0.5)' : 'rgba(255,196,86,0.9)';
+    ctx.lineWidth = optional ? 1.2 : 1.8; ctx.stroke();
+    ctx.fillStyle = optional ? '#d8cdb4' : '#f4ecd8'; ctx.textAlign = 'center';
+    ctx.fillText(text, px + w / 2, py + (optional ? 19 : 21));
     if (hover === h) {
       ctx.strokeStyle = 'rgba(255,233,168,0.95)'; ctx.lineWidth = 3;
       roundRect(ctx, h.x, h.y, h.w, h.h, 10); ctx.stroke();
@@ -190,12 +207,13 @@ function frame(now) {
 function applyShot() {
   t = 2.5;
   if (shot === 'start') {
-    state.memory.metBram = true; state.memory.talks = 1; state.catX = 398;
+    Object.assign(state.memory, { metBram: true, talks: 1, readLogbook: true, knowsSilver: true, knowsButton: true });
+    state.catX = 398;
     inv.items = ['lantern', 'rag']; inv.selected = null;
     mx = 664; my = 462; hover = hotspotUnderCursor(mx, my);
-    api.say([['Bram', 'The gull stole my brass key, Nori. He loves something silver — try the dock bucket.']]);
+    api.say([['Bram', 'The gull holds my key, Nori. Silver fish — or trade my lucky button. The logbook on the bench tells both.']]);
   } else if (shot === 'gull') {
-    Object.assign(state.memory, { metBram: true, sawFish: true, fedGull: true, gotKey: false });
+    Object.assign(state.memory, { metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true, tookButton: true, buttonTraded: true, keyDropped: true, gotKey: false });
     inv.items = ['lantern', 'rag']; inv.selected = null;
     state.scene = 'harbor'; state.catX = 430;
     const keyHotspot = visibleHotspots().find(h => h.label(state, null) === 'Take Brass Key');
@@ -204,19 +222,19 @@ function applyShot() {
       my = keyHotspot.y + keyHotspot.h / 2;
     }
     hover = hotspotUnderCursor(mx, my);
-    api.say([['Bram', 'You fed that thief of a gull? Ha! He remembers kindness. So do I.']]);
+    api.say([['Bram', 'He wears my luck now! Ha — fair trade. Take the key, cat.']]);
   } else if (shot === 'play') {
-    Object.assign(state.memory, { metBram: true, fedGull: true, gotKey: true, unlocked: true, tookOil: true, filledLamp: true, tookMatches: true, sawShip: true });
+    Object.assign(state.memory, { metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true, fedGull: true, keyDropped: true, gotKey: true, unlocked: true, tookOil: true, filledLamp: true, tookMatches: true, sawShip: true });
     inv.items = ['lantern', 'rag', 'key', 'matches']; inv.selected = 'rag';
     state.scene = 'lamp'; state.catX = 466;
     mx = 660; my = 260; hover = hotspotUnderCursor(mx, my);
     api.say([['Nori', 'Oil in. Now polish the lens — salt fog would scatter the light.']]);
   } else if (shot === 'end') {
-    Object.assign(state.memory, { metBram: true, fedGull: true, gotKey: true, unlocked: true, tookOil: true, filledLamp: true, cleanedLens: true, tookMatches: true, sawShip: true, litLamp: true, tookButton: true });
-    inv.items = ['lantern', 'rag', 'key', 'button'];
+    Object.assign(state.memory, { metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true, tookButton: true, buttonTraded: true, keyDropped: true, gotKey: true, unlocked: true, tookOil: true, filledLamp: true, cleanedLens: true, tookMatches: true, sawShip: true, litLamp: true, fedGull: false });
+    inv.items = ['lantern', 'rag', 'key']; inv.selected = null;
     state.scene = 'end'; state.catX = 520;
     mx = 664; my = 462; hover = hotspotUnderCursor(mx, my);
-    api.say([['Bram', 'The ship is past the rocks, safe. Forty years, and tonight the cat kept the light.']]);
+    api.say([['Bram', 'He wears my luck now — fair trade, the light is lit. The ship is past the rocks, safe.']]);
   } else {
     api.say([
       ['Nori', 'Dusk. The lighthouse lamp has gone dark, and a ship is coming.'],

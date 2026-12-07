@@ -77,3 +77,29 @@ double-click run 900 px/s, typewriter 120 char/s; pill 17px, cursor label 21px, 
 stitched rag icon, lens status chip 16px; 4 screenshots (1-start, 2-gull, 3-play, 4-end).
 Verification: Node chain test 26/26 steps pass (test-chain.mjs); dossier deterministic
 (sha256 identical across 2 runs); main.ts validation passed (14 source files, 4 screenshots).
+
+## Submit ke-2 r3 (7 Dec 2026, builder revision round 3)
+
+Coordinator gate on r2: duel GLM BT 0.9775 pass; prejudge GPT median 9.1 < 9.9 — C2
+(linear chain, optional content was flavor) and C4 (limited visual evidence) named.
+Model penulis: openai-gpt6-astra (Multos). r3 closes C2 with consequential choice:
+
+- Two key routes: silver fish (feedGullForKey) OR trade Bram's lucky button
+  (tradeButtonForKey — button leaves inventory, gull wears it, ending scene shows it).
+  Fish route can still find and keep the button. endingRecap has 3 variants
+  (button-traded "He wears my luck now — fair trade" / button-kept "brought luck" /
+  button-never-found "No lucky button"); bramGreeting is route-aware.
+- Logbook readable from the start on Bram's harbor bench (benchWithLogbook): first
+  entry opens both deductions (bucket "Look in Bucket" -> "Take Fish" after logbook
+  or Bram; bench drawer -> "Take Lucky Button") and the oil->rag->matches order;
+  entries change after each deed, so revisiting the harbor rewards re-reading.
+- 6 authored premature-action responses, each hinting the correct step: locked door
+  without key, rag on gull, rag before oil (no longer cleans), matches before clean,
+  fish on lens, bench drawer before the logbook names it.
+- Marker priority: essential hotspots full gold ring + 17px pill; optional
+  (logbook, telescope, window, lighthouse, bench drawer) smaller dimmer ring + 14px pill.
+- Screenshots restaged: start (logbook hotspot + choice goal), gull (post-trade, key
+  glinting, gull wearing button), play (lamp room), end (button-traded variant).
+Verification: Node test 89/89 steps pass, 0 failures (both routes to ending, 3 ending
+variants, 6 failure flags, logbook deductions); no file >300 lines; zero external URLs
+in game/; dossier sha256 identical across 2 runs (49f2be93…); main.ts validation passed.

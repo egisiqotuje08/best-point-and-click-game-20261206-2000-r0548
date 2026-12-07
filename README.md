@@ -17,12 +17,18 @@ key, and a ship is coming toward the rocks. Relight the lighthouse before full d
 
 ## The story puzzles
 
-1. Talk to Bram — the gull stole the key, and it loves something silver.
-2. Look in the dock bucket, take the silver fish, and trade it to the gull for the brass key.
+1. Talk to Bram — or read his logbook on the bench. The gull holds the brass key and
+   trades it for shine: **two routes** — a silver fish from the dock bucket, or Bram's
+   lucky button from the bench drawer. The logbook's first entry names both, plus the
+   lamp order (oil, then rag, then matches).
+2. Win the key your way: feed the gull, or trade the button (he wears it proudly).
+   Keeping the button for luck changes the ending too.
 3. Take the oil can; unlock the lamp room.
 4. Fill the lamp with oil, polish the salt-fogged lens with your rag, find the matches.
-5. Light the lamp. Bram remembers everything you did — and says so.
-6. Optional: read Bram's logbook in the lamp room. Its last entry hides a lucky button in the drawer — and Bram reacts to it in the ending.
+   Premature moves answer in-story: a rag on dry salt only smears, a match on a
+   fogged lens scatters.
+5. Light the lamp. Bram remembers everything you did — which route you chose, what
+   you traded — and the ending recap says so in three variants.
 
 ## Run it
 

@@ -159,13 +159,6 @@ export function paintLampRoomScene(ctx, s, t) {
   ctx.strokeRect(1094, 396, 114, 30); ctx.strokeRect(1094, 432, 114, 30);
   ctx.fillStyle = '#ffc456';
   ctx.beginPath(); ctx.arc(1151, 411, 5, 0, 7); ctx.arc(1151, 447, 5, 0, 7); ctx.fill();
-  if (s.memory.logbookFinal && !s.memory.tookButton) {
-    const drawerGlint = ctx.createRadialGradient(1184, 410, 0, 1184, 410, 8);
-    drawerGlint.addColorStop(0, 'rgba(255,231,151,0.95)');
-    drawerGlint.addColorStop(1, 'rgba(255,196,86,0)');
-    ctx.fillStyle = drawerGlint; ctx.beginPath(); ctx.arc(1184, 410, 8, 0, 7); ctx.fill();
-    ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(1184, 410, 2, 0, 7); ctx.fill();
-  }
   ctx.fillStyle = '#b3402e'; ctx.fillRect(1100, 356, 20, 20);
   ctx.strokeStyle = '#b3402e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(1124, 366, 6, -1.2, 1.2); ctx.stroke();
   ctx.fillStyle = '#e9dcbc'; ctx.save(); ctx.translate(1178, 366); ctx.rotate(0.2); ctx.fillRect(-26, -6, 52, 12); ctx.restore();

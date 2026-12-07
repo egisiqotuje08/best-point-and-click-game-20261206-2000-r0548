@@ -6,12 +6,17 @@ export function createMemory() {
     unlocked: false, filledLamp: false, cleanedLens: false, tookMatches: false,
     sawShip: false, litLamp: false, talks: 0,
     sawFish: false, readLogbook: false, logbookFinal: false, tookButton: false,
+    knowsSilver: false, knowsButton: false, keyDropped: false, buttonTraded: false,
+    triedLockedDoor: false, wipedBeforeOil: false, litBeforeClean: false,
+    ragToGull: false, fishToLens: false, drawerEarly: false,
   };
 }
 
 const rememberedDeeds = {
   fedGull: 'fedGull', gotKey: 'gotKey', unlocked: 'unlocked', sawShip: 'sawShip',
   cleanedLens: 'cleanedLens', litLamp: 'litLamp', tookButton: 'tookButton',
+  buttonTraded: 'buttonTraded', keyDropped: 'keyDropped', knowsSilver: 'knowsSilver',
+  knowsButton: 'knowsButton', readLogbook: 'readLogbook',
 };
 
 // bramRemembers(m, deed) — true when Bram has witnessed (or heard of) the deed.
@@ -20,17 +25,36 @@ export function bramRemembers(m, deed) {
   return Boolean(flag && m && m[flag]);
 }
 
-// bramGreeting returns Bram's dialogue for the current memory state.
+// bramGreeting returns Bram's dialogue for the current memory state — route-aware:
+// the fish route and the button-trade route each get their own remembered lines.
 export function bramGreeting(m) {
   m.talks++;
+  if (bramRemembers(m, 'buttonTraded') && !bramRemembers(m, 'gotKey')) {
+    m.metBram = true; m.knowsSilver = true;
+    return [
+      ['Bram', 'My lucky button — on a gull! Ha! He dropped the brass key by the post for it.'],
+      ['Bram', 'Take the key, Nori. A fair trade is a fair trade.'],
+    ];
+  }
+  if (m.tookButton && !m.buttonTraded && !m.keyDropped) {
+    m.metBram = true; m.knowsSilver = true;
+    return [
+      ['Bram', 'That is my lucky button in your paws. The gull trades the key for shine, so you could offer it to him.'],
+      ['Bram', 'Or keep it for luck and bring him a silver fish instead. Your choice, cat.'],
+    ];
+  }
   if (!m.metBram) {
     m.metBram = true;
+    m.knowsSilver = true;
     return [
       ['Bram', 'Nori! The lamp died at dusk and my old knees will not climb tonight.'],
-      ['Bram', 'A gull stole the brass key to the lamp room. He loves something silver — there may be silver fish in the dock bucket.'],
+      ['Bram', 'A gull holds the brass key and trades it for shine: silver fish in the dock bucket, or my lucky button. The logbook on the bench says where the button is.'],
       ['Bram', 'And the lens is fogged with salt. Oil can is by the steps. You know what to do, cat.'],
     ];
   }
+  if (bramRemembers(m, 'buttonTraded') && bramRemembers(m, 'gotKey') && !bramRemembers(m, 'unlocked')) return [
+    ['Bram', 'A fair trade, and a fine one: take that key up the stairs and open the lamp room.'],
+  ];
   if (bramRemembers(m, 'litLamp')) return [
     ['Bram', 'Look at her sweep the water. Forty years I kept that light, Nori.'],
     ['Bram', 'Tonight the cat kept it. I will not forget that.'],
@@ -47,46 +71,67 @@ export function bramGreeting(m) {
     ['Bram', bramRemembers(m, 'sawShip') ? 'And hurry — you saw the ship yourself through my telescope.' : 'A ship is due past the rocks before full dark.'],
   ];
   return [
-    ['Bram', bramRemembers(m, 'fedGull') ? 'The gull still watches you. Friends now, eh?' : 'The gull, Nori. Something silver first. He is not a villain, only hungry.'],
+    ['Bram', bramRemembers(m, 'fedGull') ? 'The gull still watches you. Friends now, eh?' : 'The gull, Nori. Something silver first — or my button, if you would rather trade. He is not a villain, only hungry.'],
     ['Bram', 'Oil by the steps, rag in your paws, key from the gull. Then climb.'],
   ];
 }
 
-// logbookEntry returns the keeper's logbook page for the current deeds — the scene rewards re-reading.
-// The final entry (lens clean) reveals Bram's lucky button in the drawer: an optional beat that changes the ending.
+// logbookEntry returns the keeper's logbook page for the current deeds — readable on the
+// harbor bench from the first minute, it is the clue source: the first entry opens both
+// key routes (silver fish, lucky button) and the lamp order; later entries track each deed.
 export function logbookEntry(m) {
   m.readLogbook = true;
+  m.knowsSilver = true;
+  m.knowsButton = true;
   let entry;
-  if (bramRemembers(m, 'cleanedLens')) {
+  if (m.litLamp) {
+    entry = 'The lamp is lit; its beam guides the ship safely past the rocks.';
+  } else if (m.cleanedLens) {
     m.logbookFinal = true;
-    entry = bramRemembers(m, 'litLamp')
-      ? 'Lens polished; lamp lit. Bram hid his lucky button in the drawer. He says it brings a safe passage home.'
-      : 'The lens is clear at last. Bram’s lucky button is hidden in the drawer; he says it brings a safe passage home.';
+    entry = 'The lens is clear. Strike a match to light the lamp; Bram’s lucky button still sleeps in the bench drawer if you have not taken or traded it.';
   } else if (m.filledLamp) {
-    entry = 'The lamp is full of oil. A clean lens and a match are still needed.';
-  } else if (bramRemembers(m, 'unlocked')) {
-    entry = 'The lamp room is unlocked. Find the oil, fill the lamp, and clear the lens.';
-  } else if (bramRemembers(m, 'fedGull')) {
-    entry = 'The gull accepted a meal. Perhaps it will return the brass key.';
+    entry = 'The lamp is full of oil. Now polish the lens in slow circles with the rag; the matches are in the lamp-room drawer.';
+  } else if (m.unlocked) {
+    entry = 'The lamp room is open. Fill the lamp with oil before polishing the lens; then find the matches in the drawer.';
+  } else if (m.keyDropped) {
+    entry = 'The brass key lies down by the post. The oil can is by the cottage steps; fill the lamp before polishing the lens with the rag.';
   } else {
-    entry = 'A hungry gull has the key. It may want silver fish from the dock bucket.';
+    entry = 'The gull trades his brass key for shine: silver fish in the dock bucket, or Bram’s lucky button in the bench drawer. For the lens, oil first, then rag—rag on dry salt only smears—then matches from the lamp-room drawer.';
   }
-  const noriLine = bramRemembers(m, 'cleanedLens')
-    ? 'A lucky button in the drawer? I should take a look.'
-    : 'I’ll remember that. Bram writes like the sea is listening.';
+  const noriLine = m.litLamp
+    ? 'The beam is bright; now watch the ship pass safely.'
+    : m.cleanedLens
+      ? 'The lens is clear; I should strike a match next.'
+      : m.filledLamp
+        ? 'Oil is in; slow circles with the rag will clear the lens.'
+        : m.unlocked
+          ? 'I should fill the lamp before I polish the lens.'
+          : m.keyDropped
+            ? 'The key is by the post; I should fetch it and follow the oil-first order.'
+            : 'Two ways past the gull, and the lamp order written plain. Bram’s book earns its keep.';
   return [
     ['Logbook', entry],
     ['Nori', noriLine],
   ];
 }
 
-// endingRecap builds the final dialogue from every remembered deed.
+// endingRecap builds the final dialogue from every remembered deed — three button
+// variants: traded to the gull, kept for luck, or never found.
 export function endingRecap(m) {
   const lines = [['Nori', 'The lamp caught. The beam turned, slow and sure, across the black water.']];
-  if (m.fedGull) lines.push(['Bram', 'You fed the thief instead of chasing him. That is why he gave the key back.']);
+  if (m.buttonTraded) {
+    lines.push(['Bram', 'You traded my button to the thief instead of chasing him. That is why he gave the key back.']);
+    lines.push(['Bram', 'He wears my luck now — fair trade, the light is lit.']);
+  } else if (m.fedGull) {
+    lines.push(['Bram', 'You fed the thief instead of chasing him. That is why he gave the key back.']);
+  }
   if (m.sawShip) lines.push(['Bram', 'You spotted her through the telescope before I even heard her bell.']);
   if (m.cleanedLens) lines.push(['Bram', 'And you polished that lens till it shone like the day it was cast.']);
-  if (m.tookButton) lines.push(['Bram', 'My lucky button! I remember losing it in that drawer. Keep it, Nori; it belongs to you now.']);
+  if (!m.buttonTraded && m.tookButton) {
+    lines.push(['Bram', 'You carried my lucky button up those stairs, and it brought luck with it. Keep it, Nori.']);
+  } else if (!m.buttonTraded) {
+    lines.push(['Bram', 'No lucky button tonight — just a cat, a rag, and a stubborn light. Luck enough.']);
+  }
   lines.push(['Bram', 'The ship is past the rocks, safe. Forty years, and tonight the cat kept the light.']);
   lines.push(['Nori', 'Somebody had to. Now — about that fish you promised.']);
   return lines;

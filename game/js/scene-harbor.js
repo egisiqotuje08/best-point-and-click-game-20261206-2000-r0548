@@ -86,6 +86,52 @@ export function dock(ctx, t) {
   }
 }
 
+// benchWithLogbook — Bram's bench beside him: the open logbook (clue source from the
+// first minute) on the seat, and the drawer that holds his lucky button.
+export function benchWithLogbook(ctx, s, t) {
+  ctx.fillStyle = 'rgba(10,16,24,0.28)';
+  ctx.beginPath(); ctx.ellipse(787, 495, 63, 8, 0, 0, 7); ctx.fill();
+  // Backrest posts and plank.
+  ctx.fillStyle = '#5a4030'; ctx.fillRect(736, 426, 7, 39); ctx.fillRect(831, 426, 7, 39);
+  ctx.fillStyle = '#7a5a38'; ctx.fillRect(734, 433, 106, 10);
+  ctx.strokeStyle = '#4a3620'; ctx.lineWidth = 2; ctx.strokeRect(734, 433, 106, 10);
+  // Seat plank, legs, lower support.
+  ctx.fillStyle = '#7a5a38'; ctx.fillRect(730, 458, 114, 8);
+  ctx.fillStyle = '#8a6b42'; ctx.fillRect(732, 458, 110, 2);
+  ctx.strokeStyle = '#4a3620'; ctx.strokeRect(730, 458, 114, 8);
+  ctx.fillStyle = '#5a4030'; ctx.fillRect(736, 466, 8, 28); ctx.fillRect(830, 466, 8, 28);
+  ctx.fillRect(746, 482, 84, 5);
+  // Drawer beneath the right half, brass knob at its center; glints once the logbook names it.
+  ctx.fillStyle = '#7a5a38'; ctx.fillRect(778, 466, 60, 28);
+  ctx.fillStyle = '#8a6b42'; ctx.fillRect(780, 468, 56, 4);
+  ctx.strokeStyle = '#4a3620'; ctx.strokeRect(778, 466, 60, 28);
+  ctx.fillStyle = '#b8873f'; ctx.beginPath(); ctx.arc(808, 480, 3, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#e0b85c'; ctx.lineWidth = 1; ctx.stroke();
+  if (s.memory.knowsButton && !s.memory.tookButton && !s.memory.buttonTraded) {
+    const pulse = 0.55 + (Math.sin(t * 4) + 1) * 0.2;
+    ctx.fillStyle = `rgba(255,220,125,${pulse})`;
+    ctx.beginPath();
+    ctx.moveTo(808, 472); ctx.lineTo(810, 478); ctx.lineTo(816, 480);
+    ctx.lineTo(810, 482); ctx.lineTo(808, 488); ctx.lineTo(806, 482);
+    ctx.lineTo(800, 480); ctx.lineTo(806, 478); ctx.closePath(); ctx.fill();
+  }
+  // Open logbook on the left of the seat: red-brown cover, cream pages, written lines.
+  ctx.save(); ctx.translate(759, 450); ctx.rotate(-0.08);
+  ctx.fillStyle = '#8e3b2c';
+  ctx.beginPath(); ctx.moveTo(-22, -10); ctx.lineTo(0, -12); ctx.lineTo(0, 9); ctx.lineTo(-22, 11); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(22, -10); ctx.lineTo(22, 11); ctx.lineTo(0, 9); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#f0e4c8';
+  ctx.beginPath(); ctx.moveTo(-19, -7); ctx.lineTo(-2, -9); ctx.lineTo(-2, 6); ctx.lineTo(-19, 8); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(2, -9); ctx.lineTo(19, -7); ctx.lineTo(19, 8); ctx.lineTo(2, 6); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#9a8060'; ctx.lineWidth = 0.8;
+  for (const y of [-4, 0, 4]) {
+    ctx.beginPath(); ctx.moveTo(-16, y - 1); ctx.lineTo(-5, y - 2); ctx.moveTo(5, y - 2); ctx.lineTo(16, y - 1); ctx.stroke();
+  }
+  ctx.strokeStyle = '#5a4030'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(0, 7); ctx.stroke();
+  ctx.restore();
+}
+
 // paintHarborScene — the opening scene: every puzzle prop visible, the dark lighthouse the focal point.
 export function paintHarborScene(ctx, s, t) {
   sky(ctx, '#10233f', '#2a4a6b', '#c96f3b', t, false);
@@ -98,7 +144,7 @@ export function paintHarborScene(ctx, s, t) {
   crate(ctx, 258, 440, 56, 44); crate(ctx, 268, 402, 46, 40);
   ctx.fillStyle = '#cfd8dc'; // fish tails poking from the top crate
   for (const fx of [282, 296]) { ctx.beginPath(); ctx.moveTo(fx, 402); ctx.lineTo(fx + 5, 388); ctx.lineTo(fx + 11, 402); ctx.closePath(); ctx.fill(); }
-  barrel(ctx, 356, 486); barrel(ctx, 724, 488);
+  barrel(ctx, 356, 486); barrel(ctx, 1120, 488);
   shadow(ctx, 552, 518, 22);
   ctx.strokeStyle = '#c9b18a'; ctx.lineWidth = 4;
   for (const rr of [16, 11, 6]) { ctx.beginPath(); ctx.ellipse(552, 512, rr, rr * 0.45, 0, 0, 7); ctx.stroke(); }
@@ -120,6 +166,7 @@ export function paintHarborScene(ctx, s, t) {
   for (let i = 0; i <= 6; i++) { const x = 746 + i * 17.5, sag = Math.sin((i / 6) * Math.PI) * 16; ctx.beginPath(); ctx.arc(x, 430 + sag * 0.55, 3.4, 0, 7); ctx.fill(); }
   lanternPost(ctx, 330, 490, t);
   lanternPost(ctx, 866, 492, t);
+  benchWithLogbook(ctx, s, t);
   // Fish bucket on the dock — silver sparkles hint at the deduction until Nori looks inside.
   ctx.fillStyle = '#5f7484'; ctx.beginPath(); ctx.moveTo(148, 492); ctx.lineTo(156, 460); ctx.lineTo(200, 460); ctx.lineTo(208, 492); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#42586a'; ctx.fillRect(152, 453, 52, 10);
@@ -157,8 +204,8 @@ export function paintHarborScene(ctx, s, t) {
   ctx.strokeStyle = '#c9b18a'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(492, 414); ctx.quadraticCurveTo(498, 436, 490, 452); ctx.stroke();
   shadow(ctx, 474, 490, 26);
-  drawGull(ctx, 474, 402, t, s.memory.fedGull);
-  if (s.memory.fedGull && !s.memory.gotKey) {
+  drawGull(ctx, 474, 402, t, s.memory.fedGull || s.memory.buttonTraded, s.memory.buttonTraded);
+  if (s.memory.keyDropped && !s.memory.gotKey) {
     const gl = 0.6 + Math.sin(t * 4) * 0.4;
     ctx.strokeStyle = '#ffc456'; ctx.lineWidth = 4.5;
     ctx.beginPath(); ctx.arc(502, 494, 8, 0, 7); ctx.stroke();

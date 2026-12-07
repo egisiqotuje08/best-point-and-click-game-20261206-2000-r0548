@@ -137,7 +137,14 @@ export function benchWithLogbook(ctx, s, t) {
 export function paintHarborScene(ctx, s, t) {
   sky(ctx, '#10233f', '#2a4a6b', '#c96f3b', t, false);
   sea(ctx, t, false);
-  distantShip(ctx, 560, 394, 0.85, t);
+  distantShip(ctx, 555, 396, 1.18, t);
+  // Rock spires on her course: the stakes the lamp answers, visible in every harbor frame.
+  ctx.fillStyle = '#0d2036';
+  for (const [rx, rh] of [[688, 30], [716, 42], [748, 26]]) {
+    ctx.beginPath(); ctx.moveTo(rx - 13, 408); ctx.lineTo(rx, 408 - rh); ctx.lineTo(rx + 13, 408); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(rx - 10, 406); ctx.quadraticCurveTo(rx, 400, rx + 10, 406); ctx.stroke();
+  }
   cottage(ctx, t);
   dock(ctx, t);
   // The moon-ring quietly points Nori toward the story's darkened beacon,

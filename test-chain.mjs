@@ -10,7 +10,7 @@ import { paintEndingScene } from './game/js/scene-end.js';
 import { SoundBank } from './game/js/audio.js';
 import fs from 'node:fs';
 import { Inventory, ITEMS, SHORT_NAMES } from './game/js/inventory.js';
-import { progressSteps } from './game/js/keeper-checklist.js';
+import { progressSteps } from './game/js/keeper-notes.js';
 
 let step = 0, fails = 0;
 function check(name, cond) {
@@ -541,7 +541,7 @@ check('r13 [source-text] strip prints short names under icons', invSource13.incl
 const dlgSource13 = fs.readFileSync(new URL('./game/js/dialogue.js', import.meta.url), 'utf8');
 check('r13 [source-text] speaker badge draws the initial', dlgSource13.includes('who.charAt(0)'));
 const mainSource13 = fs.readFileSync(new URL('./game/js/main.js', import.meta.url), 'utf8');
-check('r13 [source-text] checklist panel replaces the bare goal chip', mainSource13.includes('drawKeeperChecklist(ctx, state.memory, objective())'));
+check('r13 [source-text] checklist panel replaces the bare goal chip', mainSource13.includes('drawKeeperNotes(ctx, state.memory, objective())'));
 check('r13 [source-text] state-dimmed optional pills supported', mainSource13.includes("typeof g.optional === 'function'"));
 check('r13 [source-text] cover dialogue proves route memory', mainSource13.includes('instead of chasing him, Nori'));
 check('r13 [source-text] end shot stages the real ending recap', mainSource13.includes('api.say(endingRecap(state.memory))'));

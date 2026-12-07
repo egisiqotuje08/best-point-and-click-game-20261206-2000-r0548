@@ -5,7 +5,7 @@ import { drawClickRipple } from './paint-kit.js';
 import { Dialogue, roundRect } from './dialogue.js';
 import { Inventory, ITEMS } from './inventory.js';
 import { createMemory, endingRecap } from './npc-memory.js';
-import { drawKeeperChecklist } from './keeper-checklist.js';
+import { drawKeeperNotes } from './keeper-notes.js';
 import { hotspotsFor } from './hotspots.js';
 import { SoundBank } from './audio.js';
 
@@ -188,7 +188,7 @@ function drawVerbCursor() {
 function drawObjective() {
   // The checklist panel carries the chain (ticked deeds + route note) and the
   // current goal as its last line — progress reads in any still frame.
-  drawKeeperChecklist(ctx, state.memory, objective());
+  drawKeeperNotes(ctx, state.memory, objective());
   if (state.scene === 'end') {
     ctx.fillStyle = '#5a3d12'; roundRect(ctx, 1060, 18, 196, 40, 10); ctx.fill();
     ctx.strokeStyle = '#ffc456'; ctx.lineWidth = 2; ctx.stroke();

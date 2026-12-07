@@ -1,4 +1,4 @@
-// keeper-checklist.js — Bram's keeper's notes HUD: the night's deductions at a glance,
+// keeper-notes.js — Bram's keeper's notes HUD: the night's deductions at a glance,
 // each note ticked by a remembered deed, the key note naming the route the player chose.
 // One job: progress state and its panel — the goal text itself stays in main.js.
 import { roundRect } from './dialogue.js';
@@ -21,10 +21,10 @@ export function progressSteps(m) {
   ];
 }
 
-// drawKeeperChecklist paints the panel under the title: a ticked box per finished
+// drawKeeperNotes paints the panel under the title: a ticked box per finished
 // deed, a gold ring on the step in hand, and the current goal as the last line, so
 // any still frame shows where the story stands and what answers next.
-export function drawKeeperChecklist(ctx, m, goalText) {
+export function drawKeeperNotes(ctx, m, goalText) {
   const steps = progressSteps(m);
   const active = steps.findIndex(s => !s.done);
   const x = 24, y = 70, w = 472, rowH = 24, h = 44 + steps.length * rowH + 30;

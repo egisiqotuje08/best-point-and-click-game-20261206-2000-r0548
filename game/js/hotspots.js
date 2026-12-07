@@ -69,7 +69,7 @@ const harborHotspots = [
     },
   },
   {
-    id: 'oil', x: 886, y: 432, w: 42, h: 50, walkX: 860,
+    id: 'oil', pillDx: 14, x: 886, y: 432, w: 42, h: 50, walkX: 860,
     visible: s => !s.memory.tookOil, label: () => 'Take Oil Can',
     act: (s, item, api) => { s.memory.tookOil = true; api.inv.add('oil'); api.sound.pickup();
       return api.say([['Nori', 'The oil can. Heavy, sloshing, exactly what a dead lamp wants.']]); },
@@ -95,7 +95,7 @@ const harborHotspots = [
     act: (s, item, api) => api.say([['Nori', 'The lamp glass is dark. Somewhere out there a ship is counting on it.'], ['Nori', 'The salt-blind lens catches the last of the dusk.']]),
   },
   {
-    id: 'logbook', optional: true, x: 742, y: 428, w: 52, h: 40, walkX: 758,
+    id: 'logbook', optional: true, pillDx: -34, x: 742, y: 428, w: 52, h: 40, walkX: 758,
     label: () => 'Read Keeper\'s Logbook', act: (s, item, api) => readKeepersLogbook(s, api),
   },
   {

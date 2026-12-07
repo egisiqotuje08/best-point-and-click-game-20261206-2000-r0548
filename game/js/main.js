@@ -144,18 +144,18 @@ function drawHotspotMarkers() {
     const text = h.label(state, inv.selected);
     ctx.font = optional ? 'bold 14px system-ui, sans-serif' : 'bold 17px system-ui, sans-serif';
     const w = ctx.measureText(text).width + 20;
-    let px = Math.max(6, Math.min(cx - w / 2, W - w - 6));
+    let px = Math.max(6, Math.min(cx - w / 2 + (g.pillDx || 0), W - w - 6)); // pillDx: crowded neighbors nudge apart, never overlap
     let py = cy - 44;
     if (g.pillBelow) py = g.y + g.h + 8; // crowded spots: pill under the hotspot instead
     if (py < 66 && cx < 560) py = g.y + g.h + 8;
     if (py < 6) py = 6;
     const pillH = optional ? 26 : 30;
-    ctx.fillStyle = hover === h ? 'rgba(90,61,18,0.95)' : optional ? 'rgba(8,18,34,0.68)' : 'rgba(8,18,34,0.88)'; // optional verbs yield priority
+    if (hover !== h) { ctx.fillStyle = optional ? 'rgba(8,18,34,0.68)' : 'rgba(8,18,34,0.88)'; // hovered: 21px cursor chip names it, pill yields — one label per verb
     roundRect(ctx, px, py, w, pillH, 8); ctx.fill();
     ctx.strokeStyle = optional ? 'rgba(200,180,140,0.5)' : 'rgba(255,196,86,0.9)';
     ctx.lineWidth = optional ? 1.2 : 1.8; ctx.stroke();
     ctx.fillStyle = optional ? '#cbbd9d' : '#f4ecd8'; ctx.textAlign = 'center';
-    ctx.fillText(text, px + w / 2, py + (optional ? 19 : 21));
+    ctx.fillText(text, px + w / 2, py + (optional ? 19 : 21)); }
     if (hover === h) {
       ctx.strokeStyle = 'rgba(255,233,168,0.95)'; ctx.lineWidth = 3;
       roundRect(ctx, g.x, g.y, g.w, g.h, 10); ctx.stroke();

@@ -31,12 +31,13 @@ export function paintEndingScene(ctx, s, t) {
   ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(-118, 16); ctx.quadraticCurveTo(-60, 6 + Math.sin(t * 1.6) * 3, -6, 14); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(-140, 26); ctx.quadraticCurveTo(-60, 16, 30, 24); ctx.stroke();
-  ctx.fillStyle = '#0d2036';
+  ctx.fillStyle = '#1b3a5c';
   ctx.beginPath(); ctx.moveTo(-116, -16); ctx.lineTo(116, -16); ctx.lineTo(88, 12); ctx.lineTo(-88, 12); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#16283f'; ctx.fillRect(-70, -34, 62, 18); ctx.fillRect(6, -42, 44, 26);
+  ctx.strokeStyle = 'rgba(255,233,168,0.55)'; ctx.lineWidth = 2; ctx.stroke(); // moonlit hull rim: ship reads against dark sea
+  ctx.fillStyle = '#24486e'; ctx.fillRect(-70, -34, 62, 18); ctx.fillRect(6, -42, 44, 26);
   ctx.fillStyle = '#ffe9a8';
-  for (const px of [-58, -42, -26, 14, 28]) ctx.fillRect(px, -28, 8, 7);
-  for (const px of [-80, -52, -24, 4, 32, 60]) { ctx.beginPath(); ctx.arc(px, -4, 4, 0, 7); ctx.fill(); }
+  for (const px of [-58, -42, -26, 14, 28]) ctx.fillRect(px, -28, 9, 8);
+  for (const px of [-80, -52, -24, 4, 32, 60]) { ctx.beginPath(); ctx.arc(px, -4, 5, 0, 7); ctx.fill(); }
   ctx.fillStyle = '#0d2036'; ctx.fillRect(-4, -96, 5, 56); ctx.fillRect(58, -76, 4, 36);
   ctx.strokeStyle = 'rgba(13,32,54,0.95)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(-2, -96); ctx.lineTo(-112, -18); ctx.moveTo(-2, -96); ctx.lineTo(112, -18);

@@ -507,5 +507,14 @@ Object.assign(doneS10.memory, { sawShip: true, plottedCourse: true, cleanedLens:
 check('r10 done-shot chart label is Course Plotted',
   hotspotsFor('lamp').find(h => h.id === 'chart').label(doneS10, null) === 'Course Plotted');
 
+// --- r11: one label per verb (hovered pill yields to cursor chip), pillDx anti-overlap, moonlit ship rim ---
+const mainSource11 = fs.readFileSync(new URL('./game/js/main.js', import.meta.url), 'utf8');
+check('r11 [source-text] hovered pill yields to cursor chip', mainSource11.includes('if (hover !== h)'));
+check('r11 [source-text] pillDx offset supported', mainSource11.includes('g.pillDx'));
+const harborHs11 = hotspotsFor('harbor');
+check('r11 logbook pill nudged left, oil pill nudged right',
+  harborHs11.find(h => h.id === 'logbook').pillDx < 0 && harborHs11.find(h => h.id === 'oil').pillDx > 0);
+check('r11 end painter runs with plottedCourse (ship rim)', paintsOk(() => paintEndingScene(stubCanvas(), payoffState('end', { plottedCourse: true, litLamp: true }), 2.5)));
+
 console.log(`\n${step} steps, ${fails} failures`);
 process.exit(fails ? 1 : 0);

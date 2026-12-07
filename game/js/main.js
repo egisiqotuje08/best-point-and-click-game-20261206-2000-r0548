@@ -1,6 +1,7 @@
 // main.js — game loop, click-to-walk (double-click runs), the verb cursor, and deterministic screenshot modes.
 // One job: input, movement and frame composition — drawing lives in the scene painters.
 import { drawScene } from './scene.js';
+import { drawClickRipple } from './paint-kit.js';
 import { Dialogue, roundRect } from './dialogue.js';
 import { Inventory, ITEMS } from './inventory.js';
 import { createMemory } from './npc-memory.js';
@@ -16,7 +17,7 @@ const shot = params.get('shot');
 const state = {
   scene: 'harbor', memory: createMemory(), catX: 430, catDir: 1,
   walkPhase: 0, walking: false, targetX: null, pending: null, invRef: null,
-  runSpeed: false,
+  runSpeed: false, clickRipple: null,
 };
 const dialogue = new Dialogue();
 const inv = new Inventory();
@@ -91,6 +92,8 @@ canvas.addEventListener('pointerdown', e => {
   if (dialogue.advance()) { sound.click(); return; }
   const h = hotspotUnderCursor(x, y);
   if (h) {
+    // Nori's pawprint marks the spot where her next action begins.
+    state.clickRipple = { x, y, age: 0 };
     const item = inv.selected; inv.selected = null;
     walkCatTo(geom(h).walkX, () => h.act(state, item, api));
     sound.click();
@@ -147,11 +150,11 @@ function drawHotspotMarkers() {
     if (py < 66 && cx < 560) py = g.y + g.h + 8;
     if (py < 6) py = 6;
     const pillH = optional ? 26 : 30;
-    ctx.fillStyle = hover === h ? 'rgba(90,61,18,0.95)' : 'rgba(8,18,34,0.88)';
+    ctx.fillStyle = hover === h ? 'rgba(90,61,18,0.95)' : optional ? 'rgba(8,18,34,0.68)' : 'rgba(8,18,34,0.88)'; // optional verbs yield priority
     roundRect(ctx, px, py, w, pillH, 8); ctx.fill();
     ctx.strokeStyle = optional ? 'rgba(200,180,140,0.5)' : 'rgba(255,196,86,0.9)';
     ctx.lineWidth = optional ? 1.2 : 1.8; ctx.stroke();
-    ctx.fillStyle = optional ? '#d8cdb4' : '#f4ecd8'; ctx.textAlign = 'center';
+    ctx.fillStyle = optional ? '#cbbd9d' : '#f4ecd8'; ctx.textAlign = 'center';
     ctx.fillText(text, px + w / 2, py + (optional ? 19 : 21));
     if (hover === h) {
       ctx.strokeStyle = 'rgba(255,233,168,0.95)'; ctx.lineWidth = 3;
@@ -196,8 +199,9 @@ function drawObjective() {
 function frame(now) {
   const dt = Math.min(0.05, (now - (frame.last || now)) / 1000); frame.last = now;
   if (!shot) t += dt;
-  // Screenshot staging freezes movement: the staged walk pose (mid-stride, tail sway)
-  // must survive to the captured frame instead of integrating to the target.
+  // The arrival cue ages in play but stays frozen with staged story moments.
+  if (!shot && state.clickRipple) { state.clickRipple.age += dt; if (state.clickRipple.age > 0.35) state.clickRipple = null; }
+  // Screenshot staging freezes movement so the staged walk pose survives to capture.
   if (!shot) {
     if (state.targetX !== null) {
       const d = state.targetX - state.catX, step = (state.runSpeed ? 900 : 560) * dt;
@@ -210,6 +214,7 @@ function frame(now) {
   dialogue.tick(dt);
   drawScene(ctx, state, t);
   drawHotspotMarkers();
+  drawClickRipple(ctx, state.clickRipple);
   drawObjective();
   dialogue.draw(ctx, W);
   inv.draw(ctx);
@@ -245,15 +250,15 @@ function applyShot() {
     visibleHotspots().find(h => h.id === 'lamp').act(state, 'rag', api);
     inv.selected = 'rag';
   } else if (shot === 'key') {
-    // Fish route just won: feather burst at the post, key glinting on the dock,
-    // Bram on the steps pointing at the bucket, Nori frozen mid-stride toward
-    // the key — walking, selection and verb cursor together in one frame.
+    // Fish route just won: feather burst, key glinting, Bram pointing at the bucket,
+    // Nori mid-stride — walking, selection and verb cursor in one frame.
     Object.assign(state.memory, {
       metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true,
       sawFish: true, tookButton: true, fedGull: true, keyDropped: true,
       gotKey: false, buttonTraded: false,
     });
     state.scene = 'harbor';
+    state.clickRipple = { x: 514, y: 493, age: 0.12 }; // staged pawprint: action resolving on arrival
     state.catX = 400; state.catDir = 1; state.walking = true; state.walkPhase = 1.57; state.targetX = 500;
     inv.items = ['lantern', 'rag', 'button']; inv.selected = null;
     mx = 514; my = 493; hover = hotspotUnderCursor(mx, my);

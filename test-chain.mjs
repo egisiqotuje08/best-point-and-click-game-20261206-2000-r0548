@@ -452,5 +452,22 @@ check('r7 hotspots.js stays under 240 lines',
 check('r7 harbor bucket label remains correct', label(newState().state, 'harbor', 'bucket') === 'Look in Bucket');
 check('r7 lamp lamp label remains correct', label(newState('lamp').state, 'lamp', 'lamp') === 'Examine Lamp');
 
+// --- r8: click ripple arrival cue, quieter optional pills (source-text checks) ---
+const mainSource = fs.readFileSync(new URL('./game/js/main.js', import.meta.url), 'utf8');
+check('r8 [source-text] ripple state is initialized', mainSource.includes('clickRipple: null'));
+check('r8 [source-text] ripple ages and clears after 0.35s',
+  mainSource.includes('state.clickRipple.age += dt') && mainSource.includes('state.clickRipple = null'));
+const paintKitSource = fs.readFileSync(new URL('./game/js/paint-kit.js', import.meta.url), 'utf8');
+check('r8 [source-text] ripple painter is defined in paint-kit and called in frame',
+  paintKitSource.includes('export function drawClickRipple(ctx, ripple)') && mainSource.includes('drawClickRipple(ctx, state.clickRipple);'));
+check('r8 [source-text] optional pills use the quieter 0.68 fill', mainSource.includes('rgba(8,18,34,0.68)'));
+check('r8 [source-text] key shot stages the ripple at the key',
+  mainSource.includes('state.clickRipple = { x: 514, y: 493, age: 0.12 }'));
+const { state: keyShot8 } = newState();
+Object.assign(keyShot8.memory, { fedGull: true, keyDropped: true, sawFish: true });
+check('r8 key-shot state still offers Take Brass Key', label(keyShot8, 'harbor', 'key') === 'Take Brass Key');
+check('r8 harbor painter still runs after ripple changes',
+  paintsOk(() => paintHarborScene(stubCanvas(), payoffState('harbor', { keyDropped: true }), 1.2)));
+
 console.log(`\n${step} steps, ${fails} failures`);
 process.exit(fails ? 1 : 0);

@@ -224,3 +224,21 @@ export function sceneTitle(ctx, text) {
   ctx.fillStyle = '#f4ecd8'; ctx.font = 'bold 25px Georgia, serif'; ctx.textAlign = 'left';
   ctx.fillText(text, 40, 49);
 }
+
+// drawClickRipple — a gold pawprint ring expanding from the clicked hotspot for
+// 0.35s: the click answers instantly, before Nori even arrives.
+export function drawClickRipple(ctx, ripple) {
+  if (!ripple) return;
+  const alpha = Math.max(0, 0.9 * (1 - ripple.age / 0.35));
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = '#f4c45e'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(ripple.x, ripple.y, 6 + ripple.age * 70, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#ffe3a0';
+  ctx.beginPath(); ctx.arc(ripple.x, ripple.y, 2.2, 0, Math.PI * 2); ctx.fill();
+  for (const [dx, dy] of [[-3, -3], [0, -4], [3, -3]]) {
+    ctx.beginPath(); ctx.arc(ripple.x + dx, ripple.y + dy, 1.1, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+

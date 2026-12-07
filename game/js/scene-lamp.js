@@ -86,6 +86,14 @@ export function paintLampRoomScene(ctx, s, t) {
   ctx.strokeStyle = '#b3402e'; ctx.setLineDash([5, 4]);
   ctx.beginPath(); ctx.moveTo(812, 176); ctx.quadraticCurveTo(860, 150, 912, 96); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = '#b3402e'; ctx.beginPath(); ctx.arc(912, 96, 4, 0, 7); ctx.fill();
+  // Nori's pencil mark shows the course she deduced through the rocks.
+  if (s.memory.plottedCourse) {
+    ctx.strokeStyle = '#d49a32'; ctx.lineWidth = 2.5; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(816, 169); ctx.quadraticCurveTo(864, 143, 912, 96); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(846, 153); ctx.lineTo(842, 149); ctx.moveTo(875, 130); ctx.lineTo(871, 126); ctx.stroke();
+    ctx.beginPath(); ctx.arc(912, 96, 7, 0, 7); ctx.moveTo(908, 92); ctx.lineTo(916, 100);
+    ctx.moveTo(916, 92); ctx.lineTo(908, 100); ctx.stroke();
+  }
   ctx.strokeStyle = '#8a6b42'; ctx.lineWidth = 1.8;
   ctx.beginPath(); ctx.arc(828, 106, 10, 0, 7); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(828, 94); ctx.lineTo(828, 118); ctx.moveTo(816, 106); ctx.lineTo(840, 106); ctx.stroke();

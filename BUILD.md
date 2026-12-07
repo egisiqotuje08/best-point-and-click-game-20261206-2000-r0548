@@ -289,3 +289,23 @@ plotting flag, urgency branch on/off, logbook/recap plotted lines, plotted
 end painter); max file 300 lines; zero external URLs; screenshots re-shot
 and checked (chart pill + plot objective visible in 3-done, near-miss ship
 in 4-end); main.ts validation passed.
+
+## Submit ke-2 r10 (7 Dec 2026, builder revision round 10)
+
+Coordinator gate on r9: prejudge GPT median 9.5 (9.5/9.5/9.5) < 9.9 — C2 cured
+(9.5–9.7); C4 (9.3–9.4): chart deduction must be visible in screenshots, not
+only claimed; C5 sample 9.2: module-connection evidence; add a controls cue.
+Model penulis: openai-gpt6-astra (Multos :18091, part H). r10:
+
+- Plotted course drawn on the chart: gold pencil line with tick marks ending
+  in a circled X at the rocks when plottedCourse (scene-lamp). The done
+  screenshot now stages the plotted state — "Course Plotted" pill, gold
+  pencil line visible on the chart, goal "light the lamp".
+- Controls cue in the inventory bar when nothing is selected: "Click a verb
+  pill — Nori walks there · click an item, then a hotspot to use it ·
+  double-click to run" (15px, quiet); selected-item caption unchanged.
+Integrator fixes: r10 test block rewritten to real helper signatures/paths.
+Verification: Node test 196/196 steps pass, 0 failures; max file 300 lines;
+zero external URLs; screenshots re-shot and checked, including a 320px-wide
+thumbnail legibility check of the cover (title, goal, dialogue and essential
+pills readable; controls cue legible at full size); main.ts validation passed.

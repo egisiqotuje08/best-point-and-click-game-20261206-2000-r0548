@@ -273,7 +273,7 @@ function applyShot() {
       metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true,
       fedGull: true, keyDropped: true, gotKey: true, unlocked: true,
       tookOil: true, filledLamp: true, cleanedLens: true, bramThrewMatches: true,
-      tookMatches: true, sawShip: true, buttonTraded: false,
+      tookMatches: true, sawShip: true, plottedCourse: true, buttonTraded: false,
     });
     inv.items = ['lantern', 'rag', 'key', 'matches']; inv.selected = 'matches';
     state.scene = 'lamp'; state.catX = 520;

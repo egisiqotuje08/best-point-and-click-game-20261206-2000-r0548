@@ -495,5 +495,17 @@ check('r9 ending recap plotted sentence',
 check('r9 end painter runs with plottedCourse',
   paintsOk(() => paintEndingScene(stubCanvas(), payoffState('end', { plottedCourse: true, litLamp: true }), 1.2)));
 
+// --- r10: plotted pencil course, controls cue ---
+check('r10 lamp painter runs with plottedCourse',
+  paintsOk(() => paintLampRoomScene(stubCanvas(), payoffState('lamp', { plottedCourse: true, sawShip: true }), 1.2)));
+const lampSource10 = fs.readFileSync(new URL('./game/js/scene-lamp.js', import.meta.url), 'utf8');
+check('r10 [source-text] pencil course guarded on plottedCourse', lampSource10.includes('s.memory.plottedCourse'));
+const invSource10 = fs.readFileSync(new URL('./game/js/inventory.js', import.meta.url), 'utf8');
+check('r10 [source-text] controls cue present', invSource10.includes('Click a verb pill — Nori walks there'));
+const { state: doneS10 } = newState();
+Object.assign(doneS10.memory, { sawShip: true, plottedCourse: true, cleanedLens: true, tookMatches: true });
+check('r10 done-shot chart label is Course Plotted',
+  hotspotsFor('lamp').find(h => h.id === 'chart').label(doneS10, null) === 'Course Plotted');
+
 console.log(`\n${step} steps, ${fails} failures`);
 process.exit(fails ? 1 : 0);

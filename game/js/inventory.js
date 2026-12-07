@@ -39,6 +39,10 @@ export class Inventory {
     if (this.selected) {
       ctx.fillStyle = '#f4ecd8'; ctx.font = '17px system-ui, sans-serif';
       ctx.fillText(ITEMS[this.selected].name + ' — click a hotspot to use it', 150 + this.items.length * 76 + 14, 692);
+    } else {
+      // Quiet controls cue: teaches verb + inventory interaction without crowding the scene.
+      ctx.fillStyle = '#b8ab8e'; ctx.font = '15px system-ui, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('Click a verb pill — Nori walks there · click an item, then a hotspot to use it · double-click to run', 470, 692);
     }
   }
 }

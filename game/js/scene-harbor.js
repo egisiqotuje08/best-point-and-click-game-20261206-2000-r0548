@@ -216,13 +216,21 @@ export function paintHarborScene(ctx, s, t) {
   if (s.memory.keyDropped && !s.memory.gotKey) {
     // The gull's gift gets a distinct feather-or-button memory flare per route.
     drawPayoffBurst(ctx, 474, 380, t, s.memory.buttonTraded ? 'button' : 'feather');
+    // Warm pool under the cat/key/gull group: one lit stage for the story's turn.
+    const pool = ctx.createRadialGradient(505, 500, 8, 505, 500, 150);
+    pool.addColorStop(0, 'rgba(255,205,105,0.20)'); pool.addColorStop(1, 'rgba(255,205,105,0)');
+    ctx.fillStyle = pool; ctx.beginPath(); ctx.ellipse(505, 500, 150, 30, 0, 0, 7); ctx.fill();
     const gl = 0.65 + Math.sin(t * 4) * 0.35;
-    ctx.strokeStyle = '#ffc456'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.arc(502, 494, 10, 0, 7); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(512, 494); ctx.lineTo(535, 494);
-    ctx.moveTo(526, 494); ctx.lineTo(526, 504); ctx.stroke();
-    ctx.fillStyle = `rgba(255,233,168,${gl})`;
-    ctx.fillRect(496, 478, 4, 14); ctx.fillRect(491, 483, 14, 4);
+    ctx.fillStyle = `rgba(255,196,86,${0.16 * gl})`;
+    ctx.beginPath(); ctx.arc(518, 493, 30, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#ffc456'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(500, 492, 16, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(516, 492); ctx.lineTo(552, 492);
+    ctx.moveTo(540, 492); ctx.lineTo(540, 508); ctx.moveTo(552, 492); ctx.lineTo(552, 504); ctx.stroke();
+    ctx.strokeStyle = `rgba(255,246,220,${gl})`; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(498, 462); ctx.lineTo(498, 482); ctx.moveTo(488, 472); ctx.lineTo(508, 472);
+    ctx.moveTo(540, 478); ctx.lineTo(540, 490); ctx.moveTo(534, 484); ctx.lineTo(546, 484); ctx.stroke();
   }
   // Bram stands by his bench until the key is won, then climbs the worn stone
   // steps to the lighthouse door — his move is visible in every later frame.
@@ -230,12 +238,25 @@ export function paintHarborScene(ctx, s, t) {
   if (bp.atStairs) {
     ctx.fillStyle = '#72777a'; ctx.strokeStyle = '#424b52'; ctx.lineWidth = 2;
     for (let i = 0; i < 3; i++) {
-      const sx = 925 + i * 12, sy = 528 + i * 8;
+      const sx = 925 + i * 12, sy = 504 + i * 8;
       ctx.fillRect(sx, sy, 92 - i * 12, 7);
       ctx.strokeRect(sx, sy, 92 - i * 12, 7);
     }
   }
   drawKeeperBram(ctx, bp.x, bp.y, t, bp.pose);
+  if (s.memory.keyDropped) {
+    // Memory receipt: Bram's remembered route rides beside him, so the NPC's
+    // memory reads even before the dialogue line does.
+    const tag = s.memory.buttonTraded ? 'Bram remembers: traded the button' : 'Bram remembers: fed the gull';
+    ctx.font = 'bold 13px system-ui, sans-serif';
+    const tw = ctx.measureText(tag).width + 22;
+    const tx = bp.x - tw - 34, ty = bp.y - 196;
+    ctx.fillStyle = 'rgba(8,18,34,0.82)';
+    ctx.beginPath(); ctx.roundRect(tx, ty, tw, 24, 8); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,196,86,0.75)'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = '#ffe9a8'; ctx.textAlign = 'center';
+    ctx.fillText(tag, tx + tw / 2, ty + 17);
+  }
   drawCatNori(ctx, s.catX, 512, s.catDir, s.walkPhase, s.walking);
   // Foreground silhouettes for depth.
   ctx.fillStyle = 'rgba(6,14,26,0.85)';

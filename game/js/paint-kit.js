@@ -50,10 +50,11 @@ export function sky(ctx, top, mid, bot, t, night) {
   cloud(ctx, 40, 260, 200, 'rgba(30,54,86,0.5)', null);
   cloud(ctx, 500, 150, 250, 'rgba(26,48,80,0.5)', null);
   cloud(ctx, 860, 300, 230, 'rgba(30,54,86,0.45)', null);
-  // Moon with halo rings and craters.
-  ctx.fillStyle = 'rgba(247,234,208,0.10)'; ctx.beginPath(); ctx.arc(620, 82, 64, 0, 7); ctx.fill();
-  ctx.fillStyle = 'rgba(247,234,208,0.16)'; ctx.beginPath(); ctx.arc(620, 82, 46, 0, 7); ctx.fill();
-  ctx.fillStyle = '#f7ead0'; ctx.beginPath(); ctx.arc(620, 82, 29, 0, 7); ctx.fill();
+  // Moon with halo rings and craters — kept quieter than the lamp so the
+  // lighthouse column stays the frame's one bright vertical.
+  ctx.fillStyle = 'rgba(247,234,208,0.03)'; ctx.beginPath(); ctx.arc(620, 82, 44, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(247,234,208,0.06)'; ctx.beginPath(); ctx.arc(620, 82, 32, 0, 7); ctx.fill();
+  ctx.fillStyle = '#d9cba6'; ctx.beginPath(); ctx.arc(620, 82, 21, 0, 7); ctx.fill();
   ctx.fillStyle = 'rgba(210,190,150,0.55)';
   for (const [dx, dy, rr] of [[-9, -6, 6], [8, 4, 4.5], [-3, 11, 3.5], [12, -11, 3]]) { ctx.beginPath(); ctx.arc(620 + dx, 82 + dy, rr, 0, 7); ctx.fill(); }
   // A small flock crossing the dusk.
@@ -174,9 +175,15 @@ export function lighthouse(ctx, lit, t) {
   ctx.beginPath(); ctx.moveTo(980, 470); ctx.lineTo(1000, 170); ctx.lineTo(1080, 170); ctx.lineTo(1100, 470); ctx.closePath(); ctx.fill();
   ctx.save();
   ctx.beginPath(); ctx.moveTo(980, 470); ctx.lineTo(1000, 170); ctx.lineTo(1080, 170); ctx.lineTo(1100, 470); ctx.closePath(); ctx.clip();
-  ctx.fillStyle = '#b3402e';
+  ctx.fillStyle = '#a52a1e';
   ctx.fillRect(980, 300, 120, 72); ctx.fillRect(980, 203, 120, 48);
   ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(980, 300, 120, 8); ctx.fillRect(980, 203, 120, 6);
+  // Dark band edges + a cream rim on the tower's left flank: the red reads by
+  // silhouette against the dusk sky, not by luminance alone.
+  ctx.strokeStyle = 'rgba(24,10,8,0.65)'; ctx.lineWidth = 3;
+  ctx.strokeRect(981, 300, 118, 72); ctx.strokeRect(981, 203, 118, 48);
+  ctx.strokeStyle = 'rgba(255,246,220,0.5)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(998, 172); ctx.lineTo(982, 468); ctx.stroke();
   ctx.strokeStyle = 'rgba(90,70,50,0.22)'; ctx.lineWidth = 1.5;
   for (let y = 186; y < 470; y += 22) { ctx.beginPath(); ctx.moveTo(982, y); ctx.lineTo(1098, y); ctx.stroke(); }
   ctx.restore();

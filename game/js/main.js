@@ -4,7 +4,8 @@ import { drawScene } from './scene.js';
 import { drawClickRipple } from './paint-kit.js';
 import { Dialogue, roundRect } from './dialogue.js';
 import { Inventory, ITEMS } from './inventory.js';
-import { createMemory } from './npc-memory.js';
+import { createMemory, endingRecap } from './npc-memory.js';
+import { drawKeeperChecklist } from './keeper-checklist.js';
 import { hotspotsFor } from './hotspots.js';
 import { SoundBank } from './audio.js';
 
@@ -48,7 +49,7 @@ function objective() {
     if (!m.metBram && !m.readLogbook) return 'Goal: talk to Bram — or read his logbook on the bench.';
     return 'Goal: get the brass key back from the gull.'; // objective only — the silver connection stays for the player to infer from Bram/logbook
   }
-  if (!m.gotKey) return 'Goal: take the brass key by the post.';
+  if (!m.gotKey) return 'Now: take the brass key by the post.';
   if (!m.unlocked) return 'Goal: unlock the lamp room door with the key.';
   return 'Goal: climb to the lamp room.';
 }
@@ -122,7 +123,7 @@ function resetGame() {
 function drawHotspotMarkers() {
   for (const h of visibleHotspots()) {
     const g = geom(h);
-    const optional = !!g.optional;
+    const optional = typeof g.optional === 'function' ? g.optional(state) : !!g.optional; // state-dimmed: spent props recede
     const cx = g.x + g.w / 2, cy = g.y - 8;
     const pulse = 0.65 + Math.sin(t * 3 + cx) * 0.25;
     if (optional) {
@@ -142,20 +143,20 @@ function drawHotspotMarkers() {
     }
     // Always-readable verb pill above the marker (below the hotspot when it would hit the title).
     const text = h.label(state, inv.selected);
-    ctx.font = optional ? 'bold 14px system-ui, sans-serif' : 'bold 17px system-ui, sans-serif';
+    ctx.font = optional ? 'bold 12px system-ui, sans-serif' : 'bold 17px system-ui, sans-serif';
     const w = ctx.measureText(text).width + 20;
     let px = Math.max(6, Math.min(cx - w / 2 + (g.pillDx || 0), W - w - 6)); // pillDx: crowded neighbors nudge apart, never overlap
     let py = cy - 44;
     if (g.pillBelow) py = g.y + g.h + 8; // crowded spots: pill under the hotspot instead
     if (py < 66 && cx < 560) py = g.y + g.h + 8;
     if (py < 6) py = 6;
-    const pillH = optional ? 26 : 30;
+    const pillH = optional ? 22 : 30;
     if (hover !== h) { ctx.fillStyle = optional ? 'rgba(8,18,34,0.68)' : 'rgba(8,18,34,0.88)'; // hovered: 21px cursor chip names it, pill yields — one label per verb
     roundRect(ctx, px, py, w, pillH, 8); ctx.fill();
     ctx.strokeStyle = optional ? 'rgba(200,180,140,0.5)' : 'rgba(255,196,86,0.9)';
     ctx.lineWidth = optional ? 1.2 : 1.8; ctx.stroke();
-    ctx.fillStyle = optional ? '#cbbd9d' : '#f4ecd8'; ctx.textAlign = 'center';
-    ctx.fillText(text, px + w / 2, py + (optional ? 19 : 21)); }
+    ctx.fillStyle = optional ? '#9c8f6f' : '#f4ecd8'; ctx.textAlign = 'center';
+    ctx.fillText(text, px + w / 2, py + (optional ? 16 : 21)); }
     if (hover === h) {
       ctx.strokeStyle = 'rgba(255,233,168,0.95)'; ctx.lineWidth = 3;
       roundRect(ctx, g.x, g.y, g.w, g.h, 10); ctx.stroke();
@@ -182,12 +183,9 @@ function drawVerbCursor() {
 }
 
 function drawObjective() {
-  const text = objective();
-  ctx.font = '17px system-ui, sans-serif'; ctx.textAlign = 'left';
-  const chipW = Math.min(W - 48, Math.max(520, ctx.measureText(text).width + 28));
-  ctx.fillStyle = 'rgba(8,18,34,0.55)'; ctx.fillRect(24, 70, chipW, 34);
-  ctx.fillStyle = '#ffe9a8';
-  ctx.fillText(text, 38, 93);
+  // The checklist panel carries the chain (ticked deeds + route note) and the
+  // current goal as its last line — progress reads in any still frame.
+  drawKeeperChecklist(ctx, state.memory, objective());
   if (state.scene === 'end') {
     ctx.fillStyle = '#5a3d12'; roundRect(ctx, 1060, 18, 196, 40, 10); ctx.fill();
     ctx.strokeStyle = '#ffc456'; ctx.lineWidth = 2; ctx.stroke();
@@ -263,8 +261,8 @@ function applyShot() {
     inv.items = ['lantern', 'rag', 'button']; inv.selected = null;
     mx = 514; my = 493; hover = hotspotUnderCursor(mx, my);
     api.say([
-      ['Bram', 'That bucket fed a thief into a friend. Ha!'],
-      ['Nori', 'The brass key, right where he dropped it. Mine now.'],
+      ['Bram', 'You fed the gull from that bucket instead of chasing him, Nori — and he dropped my key for it.'],
+      ['Bram', 'Take it: the lamp is dry, the glass is salt-blind, and a ship is coming.'],
     ]);
   } else if (shot === 'done') {
     // Interaction completed: lens just cleaned (sparkle burst on the glass),
@@ -287,7 +285,9 @@ function applyShot() {
     inv.items = ['lantern', 'rag', 'key']; inv.selected = null;
     state.scene = 'end'; state.catX = 455;
     mx = 563; my = 482; hover = hotspotUnderCursor(mx, my);
-    api.say([['Bram', 'He wears my luck now — fair trade, the light is lit. And look — he left you something bright.']]);
+    // The real ending recap, staged on Bram's route-memory line.
+    api.say(endingRecap(state.memory));
+    dialogue.index = 1; dialogue.shown = 9999;
   } else {
     api.say([
       ['Nori', 'Dusk. The lighthouse lamp has gone dark, and a ship is coming.'],

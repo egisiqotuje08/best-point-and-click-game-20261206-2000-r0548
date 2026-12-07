@@ -20,7 +20,7 @@ const harborHotspots = [
     },
   },
   {
-    id: 'gull', x: 430, y: 356, w: 96, h: 60, walkX: 430,
+    id: 'gull', optional: s => s.memory.keyDropped, x: 430, y: 356, w: 96, h: 60, walkX: 430, // treaty done: gull pill recedes behind the key
     label: (s, item) => item === 'button' && !s.memory.keyDropped ? 'Trade Lucky Button'
       : item === 'fish' ? 'Give Fish to Gull' : 'Look at Gull',
     act: (s, item, api) => {
@@ -46,7 +46,7 @@ const harborHotspots = [
   },
   {
     // Deduction: Nori must SEE the glint (sawFish) and know who wants silver first.
-    id: 'bucket', x: 146, y: 444, w: 64, h: 46, walkX: 220,
+    id: 'bucket', optional: s => s.memory.keyDropped, x: 146, y: 444, w: 64, h: 46, walkX: 220, // spent once the treaty is done: pill recedes
     label: s => s.memory.sawFish && s.memory.knowsSilver && !s.memory.keyDropped ? 'Take Fish' : 'Look in Bucket',
     act: (s, item, api) => {
       const m = s.memory;
@@ -69,13 +69,13 @@ const harborHotspots = [
     },
   },
   {
-    id: 'oil', pillDx: 14, x: 886, y: 432, w: 42, h: 50, walkX: 860,
+    id: 'oil', optional: s => !s.memory.gotKey, pillDx: 14, x: 886, y: 432, w: 42, h: 50, walkX: 860, // oil matters once the door is next: pill rises then
     visible: s => !s.memory.tookOil, label: () => 'Take Oil Can',
     act: (s, item, api) => { s.memory.tookOil = true; api.inv.add('oil'); api.sound.pickup();
       return api.say([['Nori', 'The oil can. Heavy, sloshing, exactly what a dead lamp wants.']]); },
   },
   {
-    id: 'door', x: 1012, y: 394, w: 58, h: 80, walkX: 980,
+    id: 'door', pillBelow: true, x: 1012, y: 394, w: 58, h: 80, walkX: 980, // pill under the door: Bram's face on the steps stays clear
     label: (s, item) => item === 'key' ? 'Unlock Lamp Room Door' : s.memory.unlocked ? 'Climb to Lamp Room' : 'Open Lamp Room Door',
     act: (s, item, api) => {
       const m = s.memory;
@@ -158,7 +158,7 @@ const lampHotspots = [
     },
   },
   {
-    id: 'logbook', optional: true, x: 418, y: 160, w: 120, h: 64, walkX: 470,
+    id: 'logbook', optional: true, pillBelow: true, pillDx: 30, x: 418, y: 160, w: 120, h: 64, walkX: 470, // pill under the shelf: clears the checklist panel
     label: () => 'Read Keeper\'s Logbook', act: (s, item, api) => readKeepersLogbook(s, api),
   },
   {

@@ -14,6 +14,12 @@ export const ITEMS = {
   cap: { name: 'Bottle Cap', verb: 'Look at Bottle Cap' },
 };
 
+// SHORT_NAMES — the label printed under each inventory icon in the strip.
+export const SHORT_NAMES = {
+  lantern: 'Lantern', rag: 'Rag', fish: 'Silver Fish', oil: 'Oil Can',
+  key: 'Brass Key', matches: 'Matches', button: 'Button', scale: 'Silver Scale', cap: 'Bottle Cap',
+};
+
 export class Inventory {
   constructor() { this.items = ['lantern', 'rag']; this.selected = null; }
   has(id) { return this.items.includes(id); }
@@ -34,11 +40,14 @@ export class Inventory {
       ctx.fillStyle = this.selected === id ? '#5a3d12' : '#16283f';
       roundRect(ctx, x, y, 64, 48, 8); ctx.fill();
       ctx.strokeStyle = this.selected === id ? '#ffc456' : 'rgba(244,236,216,0.35)'; ctx.lineWidth = 2; ctx.stroke();
-      drawItemIcon(ctx, id, x + 32, y + 24);
+      drawItemIcon(ctx, id, x + 32, y + 19);
+      // Short name under every icon, so the strip names its two objects in any still frame.
+      ctx.fillStyle = this.selected === id ? '#ffe9a8' : '#d8cba8'; ctx.font = 'bold 10px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(SHORT_NAMES[id] || ITEMS[id].name, x + 32, y + 43);
     });
     if (this.selected) {
-      ctx.fillStyle = '#f4ecd8'; ctx.font = '17px system-ui, sans-serif';
-      ctx.fillText(ITEMS[this.selected].name + ' — click a hotspot to use it', 150 + this.items.length * 76 + 14, 692);
+      ctx.fillStyle = '#f4ecd8'; ctx.font = '17px system-ui, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('Selected: ' + ITEMS[this.selected].name + ' — click a hotspot to use it', 150 + this.items.length * 76 + 22, 692);
     } else {
       // Quiet controls cue: teaches verb + inventory interaction without crowding the scene.
       ctx.fillStyle = '#b8ab8e'; ctx.font = '15px system-ui, sans-serif'; ctx.textAlign = 'left';

@@ -32,15 +32,15 @@ export function bramRemembers(m, deed) {
 // bucket that fed the gull. His move is the mid-game reaction the player can see.
 export function bramPosition(m) {
   if (m.litLamp) return {
-    x: 968, y: 500, walkX: 945, hx: 928, hy: 306, hw: 84, hh: 234,
+    x: 968, y: 468, walkX: 945, hx: 928, hy: 274, hw: 84, hh: 234, pillDx: -64,
     atStairs: true, pose: 'lanternUp',
   };
   if (m.keyDropped) return {
-    x: 968, y: 500, walkX: 945, hx: 928, hy: 306, hw: 84, hh: 234,
+    x: 968, y: 468, walkX: 945, hx: 928, hy: 274, hw: 84, hh: 234, pillDx: -64,
     atStairs: true, pose: m.buttonTraded ? 'lanternUp' : 'pointBucket',
   };
   return {
-    x: 660, y: 500, walkX: 600, hx: 606, hy: 306, hw: 110, hh: 234,
+    x: 618, y: 500, walkX: 578, hx: 574, hy: 306, hw: 92, hh: 234,
     atStairs: false, pose: null,
   };
 }
@@ -57,15 +57,15 @@ export function bramGreeting(m) {
   if (m.buttonTraded && !m.gotKey) {
     m.metBram = true; m.knowsSilver = true;
     return [
-      ['Bram', 'He wears my luck, then! Ha! I have a lantern for you, Nori.'],
-      ['Bram', 'The key is by the post. Take it, and mind the stairs.'],
+      ['Bram', 'You traded my lucky button instead of chasing him, Nori — and he dropped my key for it.'],
+      ['Bram', 'Take it: the lamp is dry, the glass is salt-blind, and a ship is coming.'],
     ];
   }
   if (m.fedGull && !m.gotKey) {
     m.metBram = true; m.knowsSilver = true;
     return [
-      ['Bram', 'That bucket fed a thief into a friend. Ha!'],
-      ['Bram', 'The key is by the post, Nori.'],
+      ['Bram', 'You fed the gull from that bucket instead of chasing him, Nori — and he dropped my key for it.'],
+      ['Bram', 'Take it: the lamp is dry, the glass is salt-blind, and a ship is coming.'],
     ];
   }
   if (!m.metBram) {

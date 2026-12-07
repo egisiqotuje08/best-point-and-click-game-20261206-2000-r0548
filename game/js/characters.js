@@ -5,8 +5,8 @@ import { shadow } from './paint-kit.js';
 // drawCatNori — the lighthouse cat: orange tabby, red collar, white tail tip and a
 // big glinting bell, so Nori reads at a glance even in the smallest screenshot.
 export function drawCatNori(ctx, x, y, dir, phase, walking) {
-  shadow(ctx, x, y + 4, 38);
-  ctx.save(); ctx.translate(x, y); ctx.scale(dir * 1.45, 1.45);
+  shadow(ctx, x, y + 4, 44);
+  ctx.save(); ctx.translate(x, y); ctx.scale(dir * 1.62, 1.62);
   const bob = walking ? Math.abs(Math.sin(phase)) * 4 : Math.sin(phase * 0.4) * 1.5;
   ctx.translate(0, -bob);
   // Nori's unmistakable white tail tip marks the cat who carries the lighthouse's hope.
@@ -132,7 +132,7 @@ export function drawKeeperBram(ctx, x, y, t, pose) {
 // drawGull — the key thief: white body, black wingtips, a small crest, orange beak;
 // hops once fed or traded with; wearingButton hangs Bram's button on its chest.
 export function drawGull(ctx, x, y, t, fed, wearingButton) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(1.3, 1.3);
+  ctx.save(); ctx.translate(x, y); ctx.scale(1.42, 1.42);
   const hop = fed ? Math.abs(Math.sin(t * 3)) * 4 : 0; ctx.translate(0, -hop);
   ctx.fillStyle = '#ff8f3d'; ctx.fillRect(-4, -4, 3, 5); ctx.fillRect(4, -4, 3, 5); // feet
   ctx.fillStyle = '#eef2f5'; ctx.beginPath(); ctx.ellipse(0, -13, 21, 12, -0.2, 0, 7); ctx.fill();

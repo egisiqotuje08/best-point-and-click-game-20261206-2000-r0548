@@ -23,10 +23,16 @@ export class Dialogue {
     ctx.fillStyle = 'rgba(8,18,34,0.88)';
     roundRect(ctx, x, y, w, h, 14); ctx.fill();
     ctx.strokeStyle = 'rgba(255,196,86,0.85)'; ctx.lineWidth = 2; ctx.stroke();
+    // Speaker badge: initial in a gold ring, so who speaks reads before the words do.
+    ctx.beginPath(); ctx.arc(x + 34, y + 46, 17, 0, 7);
+    ctx.fillStyle = who === 'Bram' ? '#5a3d12' : '#7a3b12'; ctx.fill();
+    ctx.strokeStyle = '#ffc456'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#ffe9a8'; ctx.font = 'bold 19px Georgia, serif'; ctx.textAlign = 'center';
+    ctx.fillText(who.charAt(0), x + 34, y + 53);
     ctx.fillStyle = '#ffc456'; ctx.font = 'bold 21px Georgia, serif'; ctx.textAlign = 'left';
-    ctx.fillText(who, x + 20, y + 32);
+    ctx.fillText(who, x + 62, y + 32);
     ctx.fillStyle = '#f4ecd8'; ctx.font = '24px Georgia, serif';
-    wrapText(ctx, text.slice(0, Math.floor(this.shown)), x + 20, y + 64, w - 40, 30);
+    wrapText(ctx, text.slice(0, Math.floor(this.shown)), x + 62, y + 64, w - 82, 30);
     ctx.fillStyle = 'rgba(244,236,216,0.75)'; ctx.font = '15px system-ui, sans-serif'; ctx.textAlign = 'right';
     ctx.fillText('click ▸', x + w - 16, y + h - 12);
   }

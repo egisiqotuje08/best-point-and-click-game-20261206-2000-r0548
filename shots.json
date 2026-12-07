@@ -1,1 +1,1 @@
-[{"name":"1-start.jpg","query":"?shot=start&seed=1"},{"name":"2-key.jpg","query":"?shot=key&seed=1"},{"name":"3-done.jpg","query":"?shot=done&seed=1"},{"name":"4-end.jpg","query":"?shot=end&seed=1"}]
+[{"name":"1-cover.jpg","query":"?shot=key&seed=1"},{"name":"2-lamp.jpg","query":"?shot=done&seed=1"},{"name":"3-end.jpg","query":"?shot=end&seed=1"},{"name":"4-start.jpg","query":"?shot=start&seed=1"}]

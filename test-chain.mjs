@@ -9,7 +9,8 @@ import { paintLampRoomScene } from './game/js/scene-lamp.js';
 import { paintEndingScene } from './game/js/scene-end.js';
 import { SoundBank } from './game/js/audio.js';
 import fs from 'node:fs';
-import { Inventory, ITEMS } from './game/js/inventory.js';
+import { Inventory, ITEMS, SHORT_NAMES } from './game/js/inventory.js';
+import { progressSteps } from './game/js/keeper-checklist.js';
 
 let step = 0, fails = 0;
 function check(name, cond) {
@@ -124,7 +125,7 @@ check('fish route feeds the gull and drops the key', routeA.memory.fedGull && ro
 check('fish is consumed and the key becomes visible', !routeA.invRef.has('fish') && visible(routeA, 'harbor', 'key'));
 check('kept button remains in inventory after feeding the gull', routeA.invRef.has('button'));
 act(routeA, apiA, 'harbor', 'bram');
-check('Bram at the stairs remembers the bucket fed the gull', apiA.said.at(-1).includes('fed a thief into a friend'));
+check('Bram at the stairs remembers the bucket fed the gull', apiA.said.at(-1).includes('instead of chasing him'));
 
 act(routeA, apiA, 'harbor', 'key');
 check('Route A takes the brass key', routeA.memory.gotKey && routeA.invRef.has('key'));
@@ -295,7 +296,7 @@ act(bucketState, bucketApi, 'harbor', 'bucket');
 check('r5 second bucket action takes the fish', bucketState.invRef.has('fish'));
 
 const { state: fishPose } = newState();
-check('r5 Bram starts at his bench post', !bramPosition(fishPose.memory).atStairs && bramPosition(fishPose.memory).x === 660);
+check('r5 Bram starts at his bench post', !bramPosition(fishPose.memory).atStairs && bramPosition(fishPose.memory).x === 618); // r13: bench post shifted left so the logbook pill clears his face
 fishPose.memory.fedGull = true; fishPose.memory.keyDropped = true;
 const fishBram = bramPosition(fishPose.memory);
 check('r5 winning the key moves Bram to the stairs', fishBram.atStairs && fishBram.x === 968);
@@ -522,6 +523,33 @@ check('r12 [source-text] opening goal leaks no solution', !mainSource12.includes
 const lampSource12 = fs.readFileSync(new URL('./game/js/scene-lamp.js', import.meta.url), 'utf8');
 check('r12 [source-text] chart scaled up for sheet legibility', lampSource12.includes('ctx.scale(1.3, 1.26)'));
 check('r12 lamp painter runs with plottedCourse (scaled chart)', paintsOk(() => paintLampRoomScene(stubCanvas(), payoffState('lamp', { plottedCourse: true, sawShip: true }), 2.5)));
+
+// --- r13: keeper's checklist chain, labeled inventory, speaker badge, cover memory line ---
+const stepsStart = progressSteps(createMemory());
+check('r13 checklist starts with all three steps open', stepsStart.length === 3 && stepsStart.every(s => !s.done));
+const stepsFed = progressSteps({ ...createMemory(), fedGull: true, keyDropped: true });
+check('r13 checklist ticks the key step on the fish route', stepsFed[0].done === true && stepsFed[1].done === false);
+check('r13 checklist names the fish route', stepsFed[0].note.includes('Silver Fish fed to gull'));
+const stepsTrade = progressSteps({ ...createMemory(), buttonTraded: true, keyDropped: true, unlocked: true, sawShip: true });
+check('r13 checklist names the trade route and ticks the door step', stepsTrade[0].note.includes('lucky button') && stepsTrade[1].done === true);
+check('r13 checklist lamp step notes the sighted ship', stepsTrade[2].note.includes('plot her course'));
+const stepsLit = progressSteps({ ...createMemory(), keyDropped: true, unlocked: true, litLamp: true });
+check('r13 checklist fully ticked at the ending', stepsLit.every(s => s.done));
+check('r13 every item has a strip label', Object.keys(ITEMS).every(id => typeof SHORT_NAMES[id] === 'string' && SHORT_NAMES[id].length > 0));
+const invSource13 = fs.readFileSync(new URL('./game/js/inventory.js', import.meta.url), 'utf8');
+check('r13 [source-text] strip prints short names under icons', invSource13.includes('SHORT_NAMES[id]'));
+const dlgSource13 = fs.readFileSync(new URL('./game/js/dialogue.js', import.meta.url), 'utf8');
+check('r13 [source-text] speaker badge draws the initial', dlgSource13.includes('who.charAt(0)'));
+const mainSource13 = fs.readFileSync(new URL('./game/js/main.js', import.meta.url), 'utf8');
+check('r13 [source-text] checklist panel replaces the bare goal chip', mainSource13.includes('drawKeeperChecklist(ctx, state.memory, objective())'));
+check('r13 [source-text] state-dimmed optional pills supported', mainSource13.includes("typeof g.optional === 'function'"));
+check('r13 [source-text] cover dialogue proves route memory', mainSource13.includes('instead of chasing him, Nori'));
+check('r13 [source-text] end shot stages the real ending recap', mainSource13.includes('api.say(endingRecap(state.memory))'));
+const bucketH13 = hotspotsFor('harbor').find(h => h.id === 'bucket');
+check('r13 bucket pill recedes after the key drops', bucketH13.optional({ memory: { keyDropped: true } }) === true && bucketH13.optional({ memory: { keyDropped: false } }) === false);
+check('r13 Bram pill nudged off the tower at the stairs', bramPosition({ ...createMemory(), keyDropped: true }).pillDx < 0);
+check('r13 harbor painter runs with checklist-era state', paintsOk(() => paintHarborScene(stubCanvas(), payoffState('harbor', { keyDropped: true, fedGull: true }), 2.5)));
+check('r13 hotspots.js still under 240 lines', fs.readFileSync(new URL('./game/js/hotspots.js', import.meta.url), 'utf8').split('\n').length < 240);
 
 console.log(`\n${step} steps, ${fails} failures`);
 process.exit(fails ? 1 : 0);

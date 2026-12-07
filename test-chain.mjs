@@ -510,7 +510,7 @@ check('r10 done-shot chart label is Course Plotted',
 
 // --- r11: one label per verb (hovered pill yields to cursor chip), pillDx anti-overlap, moonlit ship rim ---
 const mainSource11 = fs.readFileSync(new URL('./game/js/main.js', import.meta.url), 'utf8');
-check('r11 [source-text] hovered pill yields to cursor chip', mainSource11.includes('if (hover !== h)'));
+check('r11 [source-text] hovered pill yields to cursor chip', mainSource11.includes('hover !== h'));
 check('r11 [source-text] pillDx offset supported', mainSource11.includes('g.pillDx'));
 const harborHs11 = hotspotsFor('harbor');
 check('r11 logbook pill nudged left, oil pill nudged right',
@@ -550,6 +550,13 @@ check('r13 bucket pill recedes after the key drops', bucketH13.optional({ memory
 check('r13 Bram pill nudged off the tower at the stairs', bramPosition({ ...createMemory(), keyDropped: true }).pillDx < 0);
 check('r13 harbor painter runs with checklist-era state', paintsOk(() => paintHarborScene(stubCanvas(), payoffState('harbor', { keyDropped: true, fedGull: true }), 2.5)));
 check('r13 hotspots.js still under 240 lines', fs.readFileSync(new URL('./game/js/hotspots.js', import.meta.url), 'utf8').split('\n').length < 240);
+
+// --- r13c: cover strip holds the two starting objects; receded pills reveal by proximity ---
+const stepsFedKept = progressSteps({ ...createMemory(), fedGull: true, keyDropped: true, tookButton: true });
+check('r13c checklist notes the kept button only when taken', stepsFedKept[0].note.includes('button kept') && stepsFed[0].note === 'Silver Fish fed to gull');
+const mainSource13c = fs.readFileSync(new URL('./game/js/main.js', import.meta.url), 'utf8');
+check('r13c [source-text] receded pills reveal by cursor proximity', mainSource13c.includes('nearCursor') && mainSource13c.includes('!optional || nearCursor'));
+check('r13c [source-text] cover strip stages the two starting objects', mainSource13c.includes("inv.items = ['lantern', 'rag']; inv.selected = null; // cover strip"));
 
 console.log(`\n${step} steps, ${fails} failures`);
 process.exit(fails ? 1 : 0);

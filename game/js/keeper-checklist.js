@@ -10,7 +10,7 @@ export function progressSteps(m) {
     {
       label: 'Win the key by shine',
       done: Boolean(m.keyDropped),
-      note: m.buttonTraded ? 'lucky button traded' : m.fedGull ? 'Silver Fish fed, button kept' : 'fish or button',
+      note: m.buttonTraded ? 'lucky button traded' : m.fedGull ? (m.tookButton ? 'Silver Fish fed, button kept' : 'Silver Fish fed to gull') : 'fish or button',
     },
     { label: 'Open the lamp room', done: Boolean(m.unlocked), note: m.gotKey && !m.unlocked ? 'key in paw' : 'dry lamp above' },
     {

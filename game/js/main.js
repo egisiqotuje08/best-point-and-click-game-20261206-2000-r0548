@@ -151,7 +151,10 @@ function drawHotspotMarkers() {
     if (py < 66 && cx < 560) py = g.y + g.h + 8;
     if (py < 6) py = 6;
     const pillH = optional ? 22 : 30;
-    if (hover !== h) { ctx.fillStyle = optional ? 'rgba(8,18,34,0.68)' : 'rgba(8,18,34,0.88)'; // hovered: 21px cursor chip names it, pill yields — one label per verb
+    // Receded pills reveal by proximity: optional labels appear only near the
+    // cursor (or on hover), so the frame names the few verbs that matter now.
+    const nearCursor = Math.hypot(mx - cx, my - (g.y + g.h / 2)) < 300;
+    if (hover !== h && (!optional || nearCursor)) { ctx.fillStyle = optional ? 'rgba(8,18,34,0.68)' : 'rgba(8,18,34,0.88)'; // hovered: 21px cursor chip names it, pill yields — one label per verb
     roundRect(ctx, px, py, w, pillH, 8); ctx.fill();
     ctx.strokeStyle = optional ? 'rgba(200,180,140,0.5)' : 'rgba(255,196,86,0.9)';
     ctx.lineWidth = optional ? 1.2 : 1.8; ctx.stroke();
@@ -252,13 +255,13 @@ function applyShot() {
     // Nori mid-stride — walking, selection and verb cursor in one frame.
     Object.assign(state.memory, {
       metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true,
-      sawFish: true, tookButton: true, fedGull: true, keyDropped: true,
+      sawFish: true, tookButton: false, fedGull: true, keyDropped: true,
       gotKey: false, buttonTraded: false,
     });
     state.scene = 'harbor';
     state.clickRipple = { x: 514, y: 493, age: 0.12 }; // staged pawprint: action resolving on arrival
     state.catX = 400; state.catDir = 1; state.walking = true; state.walkPhase = 1.57; state.targetX = 500;
-    inv.items = ['lantern', 'rag', 'button']; inv.selected = null;
+    inv.items = ['lantern', 'rag']; inv.selected = null; // cover strip: the two starting objects, labeled
     mx = 514; my = 493; hover = hotspotUnderCursor(mx, my);
     api.say([
       ['Bram', 'You read my logbook, fed the gull from that bucket instead of chasing him, Nori — and he dropped my key.'],

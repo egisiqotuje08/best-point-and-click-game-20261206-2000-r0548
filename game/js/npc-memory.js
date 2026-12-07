@@ -9,6 +9,7 @@ export function createMemory() {
     knowsSilver: false, knowsButton: false, keyDropped: false, buttonTraded: false,
     triedLockedDoor: false, wipedBeforeOil: false, litBeforeClean: false,
     ragToGull: false, fishToLens: false, drawerEarly: false, keepsakeTaken: false,
+    bramThrewMatches: false, matchesFromDrawer: false,
   };
 }
 
@@ -17,6 +18,7 @@ const rememberedDeeds = {
   cleanedLens: 'cleanedLens', litLamp: 'litLamp', tookButton: 'tookButton',
   buttonTraded: 'buttonTraded', keyDropped: 'keyDropped', knowsSilver: 'knowsSilver',
   knowsButton: 'knowsButton', readLogbook: 'readLogbook', keepsakeTaken: 'keepsakeTaken',
+  bramThrewMatches: 'bramThrewMatches',
 };
 
 // bramRemembers(m, deed) — true when Bram has witnessed (or heard of) the deed.
@@ -25,90 +27,106 @@ export function bramRemembers(m, deed) {
   return Boolean(flag && m && m[flag]);
 }
 
+// bramPosition(m) — where Bram stands and how he holds himself: by his bench until
+// the key is won, then up the lighthouse steps, lantern raised or pointing at the
+// bucket that fed the gull. His move is the mid-game reaction the player can see.
+export function bramPosition(m) {
+  if (m.litLamp) return {
+    x: 968, y: 500, walkX: 945, hx: 928, hy: 306, hw: 84, hh: 234,
+    atStairs: true, pose: 'lanternUp',
+  };
+  if (m.keyDropped) return {
+    x: 968, y: 500, walkX: 945, hx: 928, hy: 306, hw: 84, hh: 234,
+    atStairs: true, pose: m.buttonTraded ? 'lanternUp' : 'pointBucket',
+  };
+  return {
+    x: 660, y: 500, walkX: 600, hx: 606, hy: 306, hw: 110, hh: 234,
+    atStairs: false, pose: null,
+  };
+}
+
 // bramGreeting returns Bram's dialogue for the current memory state — route-aware:
-// the fish route and the button-trade route each get their own remembered lines.
+// the fish route and the button-trade route each get their own remembered lines,
+// spoken from the lighthouse steps once Bram has climbed up to meet the key.
 export function bramGreeting(m) {
   m.talks++;
-  if (bramRemembers(m, 'buttonTraded') && !bramRemembers(m, 'gotKey')) {
+  if (bramRemembers(m, 'litLamp')) return [
+    ['Bram', 'Look at her sweep the water. Forty years I kept that light, Nori.'],
+    ['Bram', 'Tonight the cat kept it. I will not forget that.'],
+  ];
+  if (m.buttonTraded && !m.gotKey) {
     m.metBram = true; m.knowsSilver = true;
     return [
-      ['Bram', 'My lucky button — on a gull! Ha! He dropped the brass key by the post for it.'],
-      ['Bram', 'Take the key, Nori. A fair trade is a fair trade.'],
+      ['Bram', 'He wears my luck, then! Ha! I have a lantern for you, Nori.'],
+      ['Bram', 'The key is by the post. Take it, and mind the stairs.'],
     ];
   }
-  if (m.tookButton && !m.buttonTraded && !m.keyDropped) {
+  if (m.fedGull && !m.gotKey) {
     m.metBram = true; m.knowsSilver = true;
     return [
-      ['Bram', 'That is my lucky button in your paws. The gull trades the key for shine, so you could offer it to him.'],
-      ['Bram', 'Or keep it for luck and bring him a silver fish instead. Your choice, cat.'],
+      ['Bram', 'That bucket fed a thief into a friend. Ha!'],
+      ['Bram', 'The key is by the post, Nori.'],
     ];
   }
   if (!m.metBram) {
     m.metBram = true;
     m.knowsSilver = true;
     return [
-      ['Bram', 'Nori! The lamp died at dusk and my old knees will not climb tonight.'],
-      ['Bram', 'A gull holds the brass key and trades it for shine: silver fish in the dock bucket, or my lucky button. The logbook on the bench says where the button is.'],
-      ['Bram', 'And the lens is fogged with salt. Oil can is by the steps. You know what to do, cat.'],
+      ['Bram', 'Nori! The lamp died at dusk, and a ship is due past the rocks. My knees will not climb tonight.'],
+      ['Bram', 'The gull loves something silver.'],
+      ['Bram', 'I write things down sideways, but true. The logbook is on the bench.'],
     ];
   }
-  if (bramRemembers(m, 'buttonTraded') && bramRemembers(m, 'gotKey') && !bramRemembers(m, 'unlocked')) return [
-    ['Bram', 'A fair trade, and a fine one: take that key up the stairs and open the lamp room.'],
+  if (m.gotKey && !m.unlocked) return [
+    ['Bram', 'Up you go. I will keep the dark company below.'],
   ];
-  if (bramRemembers(m, 'litLamp')) return [
-    ['Bram', 'Look at her sweep the water. Forty years I kept that light, Nori.'],
-    ['Bram', 'Tonight the cat kept it. I will not forget that.'],
+  if (m.unlocked) return [
+    ['Bram', m.sawShip ? 'You saw her yourself through my telescope. She is close now.' : 'A ship is due past the rocks before full dark.'],
+    ['Bram', 'If the drawer fails you, I carry a spare match below.'],
   ];
-  if (bramRemembers(m, 'fedGull') && !bramRemembers(m, 'gotKey')) return [
-    ['Bram', 'You fed that thief of a gull? Ha! He remembers kindness. So do I.'],
-    ['Bram', 'He dropped my brass key by the post. Take it — the lamp room is yours.'],
-  ];
-  if (bramRemembers(m, 'gotKey') && !bramRemembers(m, 'unlocked')) return [
-    ['Bram', 'That key opens the lamp room, top of the stairs. Mind the fogged lens.'],
-  ];
-  if (bramRemembers(m, 'unlocked')) return [
-    ['Bram', 'Oil first, then a clean lens, then the match. In that order, like always.'],
-    ['Bram', bramRemembers(m, 'sawShip') ? 'And hurry — you saw the ship yourself through my telescope.' : 'A ship is due past the rocks before full dark.'],
+  if (m.tookButton && !m.buttonTraded) return [
+    ['Bram', 'My lucky button has found its way into your paws. It has a fine shine.'],
+    ['Bram', 'The gull has a keen eye for bright things.'],
   ];
   return [
-    ['Bram', bramRemembers(m, 'fedGull') ? 'The gull still watches you. Friends now, eh?' : 'The gull, Nori. Something silver first — or my button, if you would rather trade. He is not a villain, only hungry.'],
-    ['Bram', 'Oil by the steps, rag in your paws, key from the gull. Then climb.'],
+    ['Bram', m.fedGull ? 'The gull still watches you. Friends now, eh?' : 'The gull keeps one bright eye on the harbor.'],
+    ['Bram', 'And I keep one on the old lamp.'],
   ];
 }
 
 // logbookEntry returns the keeper's logbook page for the current deeds — readable on the
-// harbor bench from the first minute, it is the clue source: the first entry opens both
-// key routes (silver fish, lucky button) and the lamp order; later entries track each deed.
+// harbor bench from the first minute. The notes are suggestive, never instructions:
+// Nori (and the player) must connect bright things, silver, salt and charts themselves.
 export function logbookEntry(m) {
   m.readLogbook = true;
   m.knowsSilver = true;
   m.knowsButton = true;
   let entry;
   if (m.litLamp) {
-    entry = 'The lamp is lit; its beam guides the ship safely past the rocks.';
+    entry = 'The beam has found the water again. A ship’s bell answered from beyond the rocks.';
   } else if (m.cleanedLens) {
     m.logbookFinal = true;
-    entry = 'The lens is clear. Strike a match to light the lamp; Bram’s lucky button still sleeps in the bench drawer if you have not taken or traded it.';
+    entry = 'Clear glass, and oil waiting below it. Matches sleep where charts sleep; or a spare rides in a keeper’s pocket below.';
   } else if (m.filledLamp) {
-    entry = 'The lamp is full of oil. Now polish the lens in slow circles with the rag; the matches are in the lamp-room drawer.';
+    entry = 'The lamp has drunk its oil. Salt fog scatters light; cloth alone only smears. The rag remembers the shape of a circle.';
   } else if (m.unlocked) {
-    entry = 'The lamp room is open. Fill the lamp with oil before polishing the lens; then find the matches in the drawer.';
+    entry = 'The lamp-room door stands open. The oil can waits by the steps; salt has made a veil of the lens.';
   } else if (m.keyDropped) {
-    entry = 'The brass key lies down by the post. The oil can is by the cottage steps; fill the lamp before polishing the lens with the rag.';
+    entry = 'A brass glint by the post. Above, the lamp is dry and its glass is salt-blind.';
   } else {
-    entry = 'The gull hoards bright things. Silver turns his head: a silver fish in the dock bucket, or Bram’s lucky button in the bench drawer. For the lens, oil first, then rag—rag on dry salt only smears—then matches from the lamp-room drawer.';
+    entry = 'Gull’s eye goes to bright things. The bucket’s catch shines silver when the moon is up. My lucky button rides in the bench drawer. Salt fog scatters light. Oil loosens it; cloth alone only smears. Matches sleep where charts sleep.';
   }
   const noriLine = m.litLamp
-    ? 'The beam is bright; now watch the ship pass safely.'
+    ? 'The beam sweeps the water. Somewhere out there, a bell answers.'
     : m.cleanedLens
-      ? 'The lens is clear; I should strike a match next.'
+      ? 'Clear glass. Somewhere in this tower, matches are tucked away.'
       : m.filledLamp
-        ? 'Oil is in; slow circles with the rag will clear the lens.'
+        ? 'The lamp is ready for oil’s last companion: a careful hand and the rag.'
         : m.unlocked
-          ? 'I should fill the lamp before I polish the lens.'
+          ? 'The open door lets the salt air in. That lens has lost its shine.'
           : m.keyDropped
-            ? 'The key is by the post; I should fetch it and follow the oil-first order.'
-            : 'Two ways past the gull, and the lamp order written plain. Bram’s book earns its keep.';
+            ? 'A glint near the post, and the dark lamp above. I can see the shape of the work.'
+            : 'Bright things… silver, brass. The gull trades in shine. Bram writes sideways, but he writes true.';
   return [
     ['Logbook', entry],
     ['Nori', noriLine],

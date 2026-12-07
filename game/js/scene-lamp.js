@@ -1,7 +1,7 @@
 // scene-lamp.js — paints the lamp room: the great lens focal point, telescope, drawer, and Bram's logbook on the shelf.
 // One job: the lamp-room scene; lens state (dry / fogged / clean / lit) reads at a glance.
 import { rng, distantShip, sceneTitle } from './paint-kit.js';
-import { drawCatNori } from './characters.js';
+import { drawCatNori, drawKeeperBram } from './characters.js';
 
 export function paintLampRoomScene(ctx, s, t) {
   // Warm paneled walls with a soft glow around the lens.
@@ -33,6 +33,13 @@ export function paintLampRoomScene(ctx, s, t) {
   ctx.strokeStyle = 'rgba(190,225,255,0.4)'; ctx.lineWidth = 2;
   for (let i = 0; i < 4; i++) { const y = 252 + i * 10, off = Math.sin(t * 0.9 + i) * 8; ctx.beginPath(); ctx.moveTo(104 + off, y); ctx.lineTo(376 + off, y); ctx.stroke(); }
   distantShip(ctx, 292, 238, 0.62, t);
+  // Once the lens is clean, Bram himself appears below the window, lantern
+  // raised — the player sees who is calling before clicking to hear him.
+  if (s.memory.cleanedLens && (!s.memory.tookMatches || s.memory.bramThrewMatches)) {
+    ctx.save(); ctx.translate(318, 274); ctx.scale(0.32, 0.32);
+    drawKeeperBram(ctx, 0, 0, t, 'lanternUp');
+    ctx.restore();
+  }
   ctx.strokeStyle = '#8a6b42'; ctx.lineWidth = 9; ctx.strokeRect(90, 70, 300, 220);
   ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(240, 70); ctx.lineTo(240, 290); ctx.moveTo(90, 180); ctx.lineTo(390, 180); ctx.stroke();
   ctx.fillStyle = '#7a3040';
@@ -124,6 +131,29 @@ export function paintLampRoomScene(ctx, s, t) {
   if (!s.memory.cleanedLens) {
     ctx.fillStyle = 'rgba(220,230,238,0.34)'; ctx.beginPath(); ctx.ellipse(626, 226, 62, 84, 0.4, 0, 7); ctx.fill();
     ctx.fillStyle = 'rgba(220,230,238,0.2)'; ctx.beginPath(); ctx.ellipse(700, 300, 44, 60, -0.3, 0, 7); ctx.fill();
+  }
+  // Freshly cleaned glass catches a visible, still-frame-friendly glimmer:
+  // the completed cleaning reads in a screenshot, not only in dialogue.
+  if (s.memory.cleanedLens && !s.memory.litLamp) {
+    const pulse = 0.72 + (Math.sin(t * 5) + 1) * 0.14;
+    ctx.save(); ctx.strokeStyle = `rgba(255,246,205,${pulse})`; ctx.lineWidth = 2;
+    for (const [sx, sy, size] of [[-44, -62, 7], [-18, -92, 5], [25, -68, 6], [46, -15, 5], [4, 42, 6], [-38, 28, 4]]) {
+      ctx.beginPath();
+      ctx.moveTo(660 + sx, 258 + sy - size); ctx.lineTo(660 + sx, 258 + sy + size);
+      ctx.moveTo(660 + sx - size, 258 + sy); ctx.lineTo(660 + sx + size, 258 + sy);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // Bram's thrown matches make the window-to-Nori handoff legible after it happens.
+  if (s.memory.bramThrewMatches) {
+    ctx.save(); ctx.setLineDash([5, 7]);
+    ctx.strokeStyle = 'rgba(255,233,168,0.38)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(300, 250); ctx.quadraticCurveTo(400, 340, 520, 470); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9b5b32'; ctx.fillRect(403, 350, 15, 9);
+    ctx.fillStyle = '#e5c075'; ctx.fillRect(406, 347, 9, 3);
+    ctx.restore();
   }
   if (lit) {
     const fl = 1 + Math.sin(t * 9) * 0.12;

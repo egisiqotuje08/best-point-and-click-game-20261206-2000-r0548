@@ -1,5 +1,6 @@
 // audio.js — soft generated sounds (WebAudio oscillators, no audio files, no network).
-// One job: the sound bank — click, pickup, unlock, gull, ignite, purr.
+// Non-intrusive by design: gains stay at or below 0.06, sounds are under 0.6s, no loops.
+// Sounds are triggered only by player-caused events; this bank never plays autonomously.
 export class SoundBank {
   constructor() { this.ctx = null; }
   wake() { if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { this.ctx = null; } } }
@@ -17,4 +18,8 @@ export class SoundBank {
   gull() { this.tone(1200, 0.16, 'sawtooth', 0.02, -500); }
   ignite() { this.tone(180, 0.3, 'sawtooth', 0.03, 300); setTimeout(() => this.tone(880, 0.5, 'sine', 0.05), 180); }
   purr() { this.tone(90, 0.4, 'sine', 0.05, 20); }
+  sparkle() {
+    this.tone(1318, 0.09, 'sine', 0.04);
+    setTimeout(() => this.tone(1760, 0.1, 'sine', 0.03), 75);
+  }
 }

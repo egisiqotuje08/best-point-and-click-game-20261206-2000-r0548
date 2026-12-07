@@ -1,7 +1,8 @@
 // scene-harbor.js — paints the harbor at dusk: cottage, dock, gull post, bucket, lighthouse focal point.
 // One job: the harbor scene and its dock props (shared with the ending scene).
 import { sky, sea, distantShip, lighthouse, shadow, sceneTitle, rng } from './paint-kit.js';
-import { drawCatNori, drawKeeperBram, drawGull } from './characters.js';
+import { drawCatNori, drawKeeperBram, drawGull, drawPayoffBurst } from './characters.js';
+import { bramPosition } from './npc-memory.js';
 
 export function lanternPost(ctx, x, y, t) {
   ctx.fillStyle = '#3d2c1c'; ctx.fillRect(x - 4, y - 86, 8, 86);
@@ -139,6 +140,13 @@ export function paintHarborScene(ctx, s, t) {
   distantShip(ctx, 560, 394, 0.85, t);
   cottage(ctx, t);
   dock(ctx, t);
+  // The moon-ring quietly points Nori toward the story's darkened beacon,
+  // so the focal point reads instantly even in the smallest screenshot.
+  const halo = ctx.createRadialGradient(1035, 120, 70, 1035, 120, 90);
+  halo.addColorStop(0, 'rgba(255,205,112,0)');
+  halo.addColorStop(0.78, 'rgba(255,205,112,0.12)');
+  halo.addColorStop(1, 'rgba(255,205,112,0)');
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(1035, 120, 90, 0, Math.PI * 2); ctx.fill();
   lighthouse(ctx, false, t);
   // Props: crates, barrels, rope coils, draped fishing net, lantern posts.
   crate(ctx, 258, 440, 56, 44); crate(ctx, 268, 402, 46, 40);
@@ -206,14 +214,28 @@ export function paintHarborScene(ctx, s, t) {
   shadow(ctx, 474, 490, 26);
   drawGull(ctx, 474, 402, t, s.memory.fedGull || s.memory.buttonTraded, s.memory.buttonTraded);
   if (s.memory.keyDropped && !s.memory.gotKey) {
-    const gl = 0.6 + Math.sin(t * 4) * 0.4;
-    ctx.strokeStyle = '#ffc456'; ctx.lineWidth = 4.5;
-    ctx.beginPath(); ctx.arc(502, 494, 8, 0, 7); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(509, 494); ctx.lineTo(529, 494); ctx.moveTo(522, 494); ctx.lineTo(522, 502); ctx.stroke();
+    // The gull's gift gets a distinct feather-or-button memory flare per route.
+    drawPayoffBurst(ctx, 474, 380, t, s.memory.buttonTraded ? 'button' : 'feather');
+    const gl = 0.65 + Math.sin(t * 4) * 0.35;
+    ctx.strokeStyle = '#ffc456'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(502, 494, 10, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(512, 494); ctx.lineTo(535, 494);
+    ctx.moveTo(526, 494); ctx.lineTo(526, 504); ctx.stroke();
     ctx.fillStyle = `rgba(255,233,168,${gl})`;
-    ctx.fillRect(496, 480, 3, 12); ctx.fillRect(491, 484, 12, 3);
+    ctx.fillRect(496, 478, 4, 14); ctx.fillRect(491, 483, 14, 4);
   }
-  drawKeeperBram(ctx, 660, 500, t);
+  // Bram stands by his bench until the key is won, then climbs the worn stone
+  // steps to the lighthouse door — his move is visible in every later frame.
+  const bp = bramPosition(s.memory);
+  if (bp.atStairs) {
+    ctx.fillStyle = '#72777a'; ctx.strokeStyle = '#424b52'; ctx.lineWidth = 2;
+    for (let i = 0; i < 3; i++) {
+      const sx = 925 + i * 12, sy = 528 + i * 8;
+      ctx.fillRect(sx, sy, 92 - i * 12, 7);
+      ctx.strokeRect(sx, sy, 92 - i * 12, 7);
+    }
+  }
+  drawKeeperBram(ctx, bp.x, bp.y, t, bp.pose);
   drawCatNori(ctx, s.catX, 512, s.catDir, s.walkPhase, s.walking);
   // Foreground silhouettes for depth.
   ctx.fillStyle = 'rgba(6,14,26,0.85)';

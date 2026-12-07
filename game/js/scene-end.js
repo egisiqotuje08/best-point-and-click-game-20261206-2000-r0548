@@ -1,7 +1,8 @@
 // scene-end.js — paints the ending: the lit beam sweeping the water, the ship safe past the rocks.
 // One job: the ending scene, composed from the shared harbor props.
 import { sky, sea, lighthouse, shadow, sceneTitle, gullSilhouette } from './paint-kit.js';
-import { drawCatNori, drawKeeperBram, drawGull } from './characters.js';
+import { drawCatNori, drawKeeperBram, drawGull, drawPayoffBurst } from './characters.js';
+import { bramPosition } from './npc-memory.js';
 import { lanternPost, crate, barrel, cottage, dock } from './scene-harbor.js';
 
 export function paintEndingScene(ctx, s, t) {
@@ -45,6 +46,19 @@ export function paintEndingScene(ctx, s, t) {
   // The gull on its post, wearing Bram's button when the trade route was taken.
   ctx.fillStyle = '#4a3626'; ctx.fillRect(466, 402, 14, 88); ctx.fillRect(448, 410, 50, 7);
   drawGull(ctx, 474, 402, t, s.memory.fedGull || s.memory.buttonTraded, s.memory.buttonTraded);
+  // The lit beacon echoes the chosen route: a gold starburst for the traded
+  // button, resting feathers and a feather burst for the fish supper.
+  if (s.memory.litLamp) {
+    if (s.memory.buttonTraded) {
+      drawPayoffBurst(ctx, 474, 380, t, 'button');
+    } else {
+      ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.96)';
+      ctx.beginPath(); ctx.ellipse(490, 508, 4, 13, -0.55, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(505, 514, 4, 12, 0.7, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawPayoffBurst(ctx, 474, 380, t, 'feather');
+    }
+  }
   // Gulls circling in the beam light.
   gullSilhouette(ctx, 560 + Math.sin(t * 0.5) * 30, 210, 1.1, t * 2.2);
   gullSilhouette(ctx, 640 + Math.cos(t * 0.4) * 26, 250, 0.8, t * 2.7 + 1);
@@ -94,7 +108,16 @@ export function paintEndingScene(ctx, s, t) {
     ctx.stroke();
     ctx.restore();
   }
-  drawKeeperBram(ctx, 660, 500, t);
+  const bp = bramPosition(s.memory);
+  if (bp.atStairs) {
+    ctx.fillStyle = '#72777a'; ctx.strokeStyle = '#424b52'; ctx.lineWidth = 2;
+    for (let i = 0; i < 3; i++) {
+      const sx = 925 + i * 12, sy = 528 + i * 8;
+      ctx.fillRect(sx, sy, 92 - i * 12, 7);
+      ctx.strokeRect(sx, sy, 92 - i * 12, 7);
+    }
+  }
+  drawKeeperBram(ctx, bp.x, bp.y, t, bp.pose);
   drawCatNori(ctx, s.catX, 512, s.catDir, s.walkPhase, s.walking);
   ctx.fillStyle = 'rgba(6,14,26,0.85)';
   ctx.beginPath(); ctx.moveTo(0, 560); ctx.lineTo(0, 528); ctx.lineTo(70, 540); ctx.lineTo(120, 560); ctx.closePath(); ctx.fill();

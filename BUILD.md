@@ -134,3 +134,55 @@ Verification: Node test 109/109 steps pass, 0 failures (r4 adds logbook clue tex
 fail-act equivalence, both keepsakes taken, Bram lines differ, glint recap); no file
 >300 lines (puzzles.js 299); zero external URLs in game/; dossier sha256 identical
 across 2 runs (3610cde3…); main.ts validation passed (4 screenshots, all <256 KiB).
+
+## Submit ke-2 r5 (7 Dec 2026, builder revision round 5)
+
+Coordinator gate on r4: duel BT 0.9775 pass; prejudge GPT median 9.5 (v4) / 9.4 (v5)
+< 9.9 — C4 silhouettes and visual evidence, C2 logbook too explicit, C3 missing
+interaction-completed evidence named. Model penulis: openai-gpt6-astra (Multos
+:18091, parts A/B1/B2/C; the oversized part-B call 401'd three times, split into
+B1+B2 which succeeded). r5 closes the three gaps in the game itself:
+
+- Suggestive logbook (C2): entries rewritten as oblique keeper's notes ("Gull's
+  eye goes to bright things. The bucket's catch shines silver when the moon is
+  up… Oil loosens it; cloth alone only smears. Matches sleep where charts
+  sleep.") with no imperative instructions. The bucket now requires sawFish
+  (seeing the silver glint) AND knowsSilver before offering "Take Fish", so the
+  deduction happens in the scene. Bram's first talk only says the gull "loves
+  something silver" and points to the logbook. Failure and examine lines quote
+  the notes instead of reciting the recipe.
+- Bram consequential mid-game (C2): bramPosition(m) moves Bram from his bench to
+  the lighthouse steps the moment the key is won — lanternUp after a button
+  trade, pointBucket (pointing at the bucket, laughing) after the fish route —
+  with route-specific stairs dialogue. After the lens is cleaned, Bram appears
+  below the lamp-room window (miniature keeper, lantern raised) and throws spare
+  matches up via the window hotspot (bramThrewMatches), a second route to flame
+  beside the drawer (matchesFromDrawer).
+- Silhouettes and focal contrast (C4): Nori gains a pure-white longer tail tip
+  and a bigger glinting bell; Bram a tall red crown hat with brass badge and a
+  larger lantern halo; the gull black wingtips and a three-spike crest; all
+  three gain dark rim outlines. A moon-halo ring behind the lighthouse lamp
+  anchors the focal point. Route payoffs are visually distinct: drawPayoffBurst
+  paints a white feather burst for the fish route and a gold starburst for the
+  button trade at the gull's post, echoed in the ending (resting feathers vs
+  starburst) beside the route keepsakes.
+- Interaction-completed evidence (C3): new shot=done stages the lamp room the
+  moment after the lens is cleaned — sparkle burst on the glass, "oil in — lens
+  clean" chip, Bram at the window, dashed matches arc, matches selected with
+  "Light the Lamp" cursor. Screenshots: 1-start, 2-logbook, 3-done, 4-end
+  (the r4 fail staging remains in code; its screenshot is retired from the
+  sheet). SoundBank gains sparkle() wired to route payoffs and lens cleaning;
+  header documents the non-intrusive design (gains <=0.06, <0.6s, no loops,
+  player-caused events only), enforced by a source-scanning test.
+Integrator fixes over raw builder blocks: bramPosition(s.memory) call sites;
+mini-Bram window condition also shows after the throw (done-shot visibility);
+pointBucket right arm restored; Bram hotspot box raised to cover the tall hat;
+stairs geometry aligned to boot level; logbook first entry shortened so the
+two-page panel never overlaps Nori's footer; end-scene pill overlap resolved;
+test block rewritten to real hotspot ids with a corrected gain regex.
+Verification: Node test 153/153 steps pass, 0 failures (r5 adds suggestive-
+logbook text guards, sawFish deduction, Bram stairs poses/dialogue, Route D
+window-matches completion, painter/payoff stub runs, SoundBank gain audit,
+done-shot equivalence); no file >300 lines (puzzles.js 291); zero external
+URLs in game/; dossier sha256 identical across 2 runs (61a746b7…); main.ts
+validation passed (4 screenshots, all <256 KiB).

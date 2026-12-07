@@ -39,12 +39,12 @@ function objective() {
   if (state.scene === 'lamp') {
     if (!m.filledLamp) return 'Goal: fill the lamp with oil.';
     if (!m.cleanedLens) return 'Goal: clean the lens with the rag.';
-    if (!m.tookMatches) return 'Goal: find matches (try the drawer).';
+    if (!m.tookMatches) return 'Goal: find a flame for the lamp.';
     return 'Goal: light the lamp.';
   }
   if (!m.keyDropped) {
     if (!m.metBram && !m.readLogbook) return 'Goal: talk to Bram — or read his logbook on the bench.';
-    return 'Goal: win the key — silver fish for the gull, or trade Bram\'s lucky button.';
+    return 'Goal: win the key from the gull — he trades for shine.';
   }
   if (!m.gotKey) return 'Goal: take the brass key by the post.';
   if (!m.unlocked) return 'Goal: unlock the lamp room door with the key.';
@@ -52,8 +52,16 @@ function objective() {
 }
 
 function visibleHotspots() { return hotspotsFor(state.scene).filter(h => !h.visible || h.visible(state)); }
+// geom(h) resolves a hotspot's live geometry: hotspots with pos(state) (Bram, who
+// climbs to the lighthouse steps mid-game) move; the rest keep their fixed box.
+function geom(h) {
+  return { ...h, ...(h.pos?.(state) || {}) };
+}
 function hotspotUnderCursor(x, y) {
-  return visibleHotspots().find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) || null;
+  return visibleHotspots().find(h => {
+    const g = geom(h);
+    return x >= g.x && x <= g.x + g.w && y >= g.y && y <= g.y + g.h;
+  }) || null;
 }
 
 function walkCatTo(x, pending) {
@@ -84,7 +92,7 @@ canvas.addEventListener('pointerdown', e => {
   const h = hotspotUnderCursor(x, y);
   if (h) {
     const item = inv.selected; inv.selected = null;
-    walkCatTo(h.walkX, () => h.act(state, item, api));
+    walkCatTo(geom(h).walkX, () => h.act(state, item, api));
     sound.click();
   } else if (y < 545) walkCatTo(x);
 });
@@ -110,8 +118,9 @@ function resetGame() {
 // optional ones (logbook, telescope, window) get a smaller, dimmer ring and 14px pill.
 function drawHotspotMarkers() {
   for (const h of visibleHotspots()) {
-    const optional = !!h.optional;
-    const cx = h.x + h.w / 2, cy = h.y - 8;
+    const g = geom(h);
+    const optional = !!g.optional;
+    const cx = g.x + g.w / 2, cy = g.y - 8;
     const pulse = 0.65 + Math.sin(t * 3 + cx) * 0.25;
     if (optional) {
       ctx.fillStyle = `rgba(255,196,86,${pulse * 0.16})`;
@@ -134,8 +143,8 @@ function drawHotspotMarkers() {
     const w = ctx.measureText(text).width + 20;
     let px = Math.max(6, Math.min(cx - w / 2, W - w - 6));
     let py = cy - 44;
-    if (h.pillBelow) py = h.y + h.h + 8; // crowded spots: pill under the hotspot instead
-    if (py < 66 && cx < 560) py = h.y + h.h + 8;
+    if (g.pillBelow) py = g.y + g.h + 8; // crowded spots: pill under the hotspot instead
+    if (py < 66 && cx < 560) py = g.y + g.h + 8;
     if (py < 6) py = 6;
     const pillH = optional ? 26 : 30;
     ctx.fillStyle = hover === h ? 'rgba(90,61,18,0.95)' : 'rgba(8,18,34,0.88)';
@@ -146,7 +155,7 @@ function drawHotspotMarkers() {
     ctx.fillText(text, px + w / 2, py + (optional ? 19 : 21));
     if (hover === h) {
       ctx.strokeStyle = 'rgba(255,233,168,0.95)'; ctx.lineWidth = 3;
-      roundRect(ctx, h.x, h.y, h.w, h.h, 10); ctx.stroke();
+      roundRect(ctx, g.x, g.y, g.w, g.h, 10); ctx.stroke();
     }
   }
 }
@@ -208,7 +217,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-// applyShot stages a deterministic scene for screenshots (shots.json: start / logbook / fail / end).
+// applyShot stages a deterministic scene for screenshots (shots.json: start / logbook / done / end; fail kept for evidence).
 function applyShot() {
   t = 2.5;
   if (shot === 'start') {
@@ -216,7 +225,7 @@ function applyShot() {
     state.catX = 398;
     inv.items = ['lantern', 'rag']; inv.selected = null;
     mx = 664; my = 462; hover = hotspotUnderCursor(mx, my);
-    api.say([['Bram', 'The gull holds my key, Nori. Silver fish — or trade my lucky button. The logbook on the bench tells both.']]);
+    api.say([['Bram', 'That gull has an eye for silver. I wrote the useful bits in my logbook on the bench.']]);
   } else if (shot === 'logbook') {
     // Real logbook action, cat frozen mid-stride toward the bench: clue in play,
     // click-to-walk pose, verb cursor and hover outline in one frame.
@@ -234,6 +243,22 @@ function applyShot() {
     mx = 660; my = 260; hover = hotspotUnderCursor(mx, my);
     visibleHotspots().find(h => h.id === 'lamp').act(state, 'rag', api);
     inv.selected = 'rag';
+  } else if (shot === 'done') {
+    // Interaction completed: lens just cleaned (sparkle burst on the glass),
+    // Bram's thrown matches caught — matches in inventory, cursor ready to light.
+    Object.assign(state.memory, {
+      metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true,
+      fedGull: true, keyDropped: true, gotKey: true, unlocked: true,
+      tookOil: true, filledLamp: true, cleanedLens: true, bramThrewMatches: true,
+      tookMatches: true, sawShip: true, buttonTraded: false,
+    });
+    inv.items = ['lantern', 'rag', 'key', 'matches']; inv.selected = 'matches';
+    state.scene = 'lamp'; state.catX = 520;
+    mx = 660; my = 260; hover = hotspotUnderCursor(mx, my);
+    api.say([
+      ['Bram', 'Clean as spring water, that lens! Catch — spare matches, from below!'],
+      ['Nori', 'Caught. Oil in, lens clear, flame in paw. Light it, then.'],
+    ]);
   } else if (shot === 'end') {
     Object.assign(state.memory, { metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true, tookButton: true, buttonTraded: true, keyDropped: true, gotKey: true, unlocked: true, tookOil: true, filledLamp: true, cleanedLens: true, tookMatches: true, sawShip: true, litLamp: true, fedGull: false, keepsakeTaken: false });
     inv.items = ['lantern', 'rag', 'key']; inv.selected = null;

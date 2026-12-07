@@ -2,7 +2,13 @@
 // logbook clue deductions, and >=5 in-story failure responses. Target >=32 steps.
 // Run: node test-chain.mjs   (exits non-zero on any failed step)
 import { hotspotsFor } from './game/js/puzzles.js';
-import { createMemory, bramRemembers, logbookEntry } from './game/js/npc-memory.js';
+import { createMemory, bramRemembers, logbookEntry, bramPosition } from './game/js/npc-memory.js';
+import { drawCatNori, drawKeeperBram, drawGull, drawPayoffBurst } from './game/js/characters.js';
+import { paintHarborScene } from './game/js/scene-harbor.js';
+import { paintLampRoomScene } from './game/js/scene-lamp.js';
+import { paintEndingScene } from './game/js/scene-end.js';
+import { SoundBank } from './game/js/audio.js';
+import fs from 'node:fs';
 import { Inventory, ITEMS } from './game/js/inventory.js';
 
 let step = 0, fails = 0;
@@ -16,7 +22,7 @@ function makeApi(state) {
   const said = [];
   return {
     inv: state.invRef,
-    sound: { click() {}, pickup() {}, unlock() {}, gull() {}, ignite() {}, purr() {} },
+    sound: { click() {}, pickup() {}, unlock() {}, gull() {}, ignite() {}, purr() {}, sparkle() {} },
     say: lines => { said.push(lines.map(l => l[1]).join(' ')); return lines; },
     goScene: (scene) => { state.scene = scene; },
     said,
@@ -56,18 +62,18 @@ check('createMemory includes all revised progression flags', [
 const { state: doorFail, api: doorFailApi } = newState();
 act(doorFail, doorFailApi, 'harbor', 'door');
 check('locked door without key sets triedLockedDoor', doorFail.memory.triedLockedDoor);
-check('locked-door hint mentions the key routes', hintHas(doorFailApi, 'key') && hintHas(doorFailApi, 'logbook'));
+check('locked-door hint points at the gull and bright things', hintHas(doorFailApi, 'gull') && hintHas(doorFailApi, 'bright things'));
 
 const { state: gullFail, api: gullFailApi } = newState();
 act(gullFail, gullFailApi, 'harbor', 'gull', 'rag');
 check('rag on gull sets ragToGull', gullFail.memory.ragToGull);
-check('rag-on-gull hint mentions shine (silver fish or button)', hintHas(gullFailApi, 'silver fish'));
+check('rag-on-gull hint says the rag is not the shine he wants', hintHas(gullFailApi, 'shine'));
 
 const { state: oilFail, api: oilFailApi } = newState('lamp');
 act(oilFail, oilFailApi, 'lamp', 'lamp', 'rag');
 check('rag before oil sets wipedBeforeOil', oilFail.memory.wipedBeforeOil);
 check('rag before oil does not clean the lens', !oilFail.memory.cleanedLens);
-check('premature-wiping hint mentions oil first', hintHas(oilFailApi, 'oil first'));
+check('premature-wiping hint quotes the logbook smear line', hintHas(oilFailApi, 'cloth alone only smears'));
 
 const { state: lightFail, api: lightFailApi } = newState('lamp');
 lightFail.memory.filledLamp = true;
@@ -75,13 +81,13 @@ lightFail.invRef.add('matches');
 act(lightFail, lightFailApi, 'lamp', 'lamp', 'matches');
 check('matches before cleaning sets litBeforeClean', lightFail.memory.litBeforeClean);
 check('matches before cleaning do not light the lamp', !lightFail.memory.litLamp);
-check('premature-lighting hint mentions the rag', hintHas(lightFailApi, 'rag'));
+check('premature-lighting hint names the salt veil', hintHas(lightFailApi, 'salt veil'));
 
 const { state: fishFail, api: fishFailApi } = newState('lamp');
 fishFail.invRef.add('fish');
 act(fishFail, fishFailApi, 'lamp', 'lamp', 'fish');
 check('fish on lamp sets fishToLens', fishFail.memory.fishToLens);
-check('fish-on-lamp hint mentions the order (oil first)', hintHas(fishFailApi, 'oil first'));
+check('fish-on-lamp hint says the lens stays clouded', hintHas(fishFailApi, 'lens stays clouded'));
 
 const { state: earlyDrawer, api: earlyDrawerApi } = newState();
 act(earlyDrawer, earlyDrawerApi, 'harbor', 'benchDrawer');
@@ -106,7 +112,7 @@ check('bucket gives fish after the deduction', routeA.invRef.has('fish'));
 act(routeA, apiA, 'harbor', 'logbook');
 check('logbook teaches the lucky-button deduction', routeA.memory.knowsButton);
 check('logbook entry mentions the bench drawer', hintHas(apiA, 'bench drawer'));
-check('logbook entry says to use oil first', hintHas(apiA, 'oil first'));
+check('logbook entry says oil loosens the salt fog', hintHas(apiA, 'Oil loosens it'));
 check('bench drawer offers Take Lucky Button', label(routeA, 'harbor', 'benchDrawer') === 'Take Lucky Button');
 act(routeA, apiA, 'harbor', 'benchDrawer');
 check('Route A takes the button at the harbor bench', routeA.memory.tookButton && routeA.invRef.has('button'));
@@ -118,7 +124,7 @@ check('fish route feeds the gull and drops the key', routeA.memory.fedGull && ro
 check('fish is consumed and the key becomes visible', !routeA.invRef.has('fish') && visible(routeA, 'harbor', 'key'));
 check('kept button remains in inventory after feeding the gull', routeA.invRef.has('button'));
 act(routeA, apiA, 'harbor', 'bram');
-check('Bram remembers the fed gull', apiA.said.at(-1).includes('He remembers kindness. So do I.'));
+check('Bram at the stairs remembers the bucket fed the gull', apiA.said.at(-1).includes('fed a thief into a friend'));
 
 act(routeA, apiA, 'harbor', 'key');
 check('Route A takes the brass key', routeA.memory.gotKey && routeA.invRef.has('key'));
@@ -150,10 +156,13 @@ const { state: routeB, api: apiB } = newState();
 act(routeB, apiB, 'harbor', 'logbook');
 const firstLogbookEntry = apiB.said.at(-1);
 check('Route B reads the logbook as its first action', routeB.memory.knowsSilver && routeB.memory.knowsButton);
-check('logbook-first deduction makes bucket say Take Fish without Bram',
-  !routeB.memory.metBram && label(routeB, 'harbor', 'bucket') === 'Take Fish');
-check('Route B logbook entry mentions the bench drawer and oil first',
-  firstLogbookEntry.includes('bench drawer') && firstLogbookEntry.includes('oil first'));
+check('logbook alone does not reveal the fish: bucket still says Look in Bucket',
+  !routeB.memory.metBram && label(routeB, 'harbor', 'bucket') === 'Look in Bucket');
+check('Route B logbook entry mentions the bench drawer and oil loosening salt',
+  firstLogbookEntry.includes('bench drawer') && firstLogbookEntry.includes('Oil loosens it'));
+act(routeB, apiB, 'harbor', 'bucket');
+check('seeing the glint after the logbook makes the bucket offer Take Fish',
+  routeB.memory.sawFish && label(routeB, 'harbor', 'bucket') === 'Take Fish');
 
 check('Route B bench drawer offers Take Lucky Button', label(routeB, 'harbor', 'benchDrawer') === 'Take Lucky Button');
 act(routeB, apiB, 'harbor', 'benchDrawer');
@@ -169,9 +178,9 @@ const postKeyLogbookEntry = apiB.said.at(-1);
 check('logbook entry changes after keyDropped (revisiting rewards re-reading)', firstLogbookEntry !== postKeyLogbookEntry);
 
 act(routeB, apiB, 'harbor', 'bram');
-check('Bram greeting after trade mentions both button and key when key is untaken',
+check('Bram greeting after trade mentions his luck and the key when key is untaken',
   !routeB.memory.gotKey &&
-  apiB.said.at(-1).toLowerCase().includes('button') &&
+  apiB.said.at(-1).toLowerCase().includes('luck') &&
   apiB.said.at(-1).toLowerCase().includes('key'));
 
 act(routeB, apiB, 'harbor', 'key');
@@ -232,8 +241,8 @@ check('Route C never took or traded the button', !routeC.memory.tookButton && !r
 
 // --- r4: logbook clue text, staged-failure equivalence, route keepsakes ---
 const firstEntryText = logbookEntry(createMemory())[0][1];
-check('first logbook entry says the gull hoards bright things', firstEntryText.includes('hoards bright things'));
-check('first logbook entry says silver turns his head', firstEntryText.includes('Silver turns his head'));
+check('first logbook entry says the gull eye goes to bright things', firstEntryText.includes('eye goes to bright things'));
+check('first logbook entry says the bucket catch shines silver', firstEntryText.includes('shines silver when the moon is up'));
 check('first logbook entry names the bench drawer button', firstEntryText.includes('bench drawer'));
 check('keepsake items exist with readable names',
   ITEMS.scale.name === 'Silver Scale' && ITEMS.cap.name === 'Bottle Cap');
@@ -245,7 +254,7 @@ Object.assign(failShot.memory, { unlocked: true, gotKey: true, tookOil: true });
 failShot.invRef.add('key'); failShot.invRef.add('oil'); failShot.invRef.selected = 'rag';
 act(failShot, failShotApi, 'lamp', 'lamp', 'rag');
 check('fail staging action sets wipedBeforeOil from the real act', failShot.memory.wipedBeforeOil);
-check('fail dialogue says oil first, as the logbook says', hintHas(failShotApi, 'Oil first, as the logbook says'));
+check('fail dialogue quotes cloth alone only smears', hintHas(failShotApi, 'cloth alone only smears'));
 check('fail action leaves the lens uncleaned and lamp dry', !failShot.memory.cleanedLens && !failShot.memory.filledLamp);
 
 check('ending recap points at the unclaimed dock glint', apiB.said.some(s => s.includes('glints on the dock')));
@@ -265,6 +274,128 @@ check('fish keepsake Bram line: hoards bright things still', hintHas(apiA, 'hoar
 check('Bram closing lines differ per route', tradeBramLine !== apiA.said.at(-1));
 check('fish route never gains the scale, trade route never gains the cap',
   !routeA.invRef.has('scale') && !routeB.invRef.has('cap'));
+
+// --- r5: suggestive logbook, Bram's stairs move, window matches route, payoffs ---
+const r5Log = JSON.stringify(logbookEntry(createMemory()));
+check('r5 logbook names the gull bright-things eye', r5Log.includes('eye goes to bright things'));
+check('r5 logbook says oil loosens it', r5Log.includes('Oil loosens it'));
+check('r5 logbook places matches with the charts', r5Log.includes('Matches sleep where charts sleep'));
+check('r5 logbook avoids the old oil-first instruction', !/oil first/i.test(r5Log));
+check('r5 logbook avoids telling Nori to strike a match', !/Strike a match/i.test(r5Log));
+
+const { state: bucketState, api: bucketApi } = newState();
+act(bucketState, bucketApi, 'harbor', 'logbook');
+check('r5 logbook can be read before searching the bucket', bucketState.memory.readLogbook);
+check('r5 bucket still offers a look after the logbook', label(bucketState, 'harbor', 'bucket') === 'Look in Bucket');
+act(bucketState, bucketApi, 'harbor', 'bucket');
+check('r5 first bucket search spots the fish', bucketState.memory.sawFish);
+check('r5 first bucket search leaves the fish untaken', !bucketState.invRef.has('fish'));
+check('r5 bucket then offers the fish', label(bucketState, 'harbor', 'bucket') === 'Take Fish');
+act(bucketState, bucketApi, 'harbor', 'bucket');
+check('r5 second bucket action takes the fish', bucketState.invRef.has('fish'));
+
+const { state: fishPose } = newState();
+check('r5 Bram starts at his bench post', !bramPosition(fishPose.memory).atStairs && bramPosition(fishPose.memory).x === 660);
+fishPose.memory.fedGull = true; fishPose.memory.keyDropped = true;
+const fishBram = bramPosition(fishPose.memory);
+check('r5 winning the key moves Bram to the stairs', fishBram.atStairs && fishBram.x === 968);
+check('r5 fish route has Bram point toward the bucket', fishBram.pose === 'pointBucket');
+const { state: tradePose } = newState();
+tradePose.memory.tookButton = true; tradePose.memory.buttonTraded = true; tradePose.memory.keyDropped = true;
+check('r5 button trade gives Bram the lantern-up pose', bramPosition(tradePose.memory).pose === 'lanternUp');
+
+const fishStairs = newState(), tradeStairs = newState();
+fishStairs.state.memory.fedGull = true; fishStairs.state.memory.keyDropped = true;
+tradeStairs.state.memory.tookButton = true; tradeStairs.state.memory.buttonTraded = true; tradeStairs.state.memory.keyDropped = true;
+act(fishStairs.state, fishStairs.api, 'harbor', 'bram');
+act(tradeStairs.state, tradeStairs.api, 'harbor', 'bram');
+check('r5 fish-route stairs dialogue remembers the bucket', hintHas(fishStairs.api, 'bucket'));
+check('r5 trade-route stairs dialogue mentions lantern or luck',
+  hintHas(tradeStairs.api, 'lantern') || hintHas(tradeStairs.api, 'luck'));
+
+// Route D: fish route, then Bram's thrown matches at the window instead of the drawer.
+const { state: routeD, api: routeDApi } = newState();
+act(routeD, routeDApi, 'harbor', 'logbook');
+act(routeD, routeDApi, 'harbor', 'bucket');
+act(routeD, routeDApi, 'harbor', 'bucket');
+act(routeD, routeDApi, 'harbor', 'gull', 'fish');
+act(routeD, routeDApi, 'harbor', 'key');
+act(routeD, routeDApi, 'harbor', 'oil');
+act(routeD, routeDApi, 'harbor', 'door', 'key');
+act(routeD, routeDApi, 'harbor', 'door');
+check('r5 Route D reaches the lamp room', routeD.scene === 'lamp');
+act(routeD, routeDApi, 'lamp', 'window');
+check('r5 window gives no matches before the lens is clean', !routeD.invRef.has('matches') && !routeD.memory.bramThrewMatches);
+act(routeD, routeDApi, 'lamp', 'lamp', 'oil');
+act(routeD, routeDApi, 'lamp', 'lamp', 'rag');
+check('r5 rag cleans the oiled lens on Route D', routeD.memory.cleanedLens);
+act(routeD, routeDApi, 'lamp', 'window');
+check('r5 clean window yields Bram thrown matches', routeD.invRef.has('matches'));
+check('r5 window route records Bram threw the matches', routeD.memory.bramThrewMatches);
+check('r5 window route did not use the drawer', !routeD.memory.matchesFromDrawer);
+check('r5 Bram remembers throwing the matches', bramRemembers(routeD.memory, 'bramThrewMatches'));
+act(routeD, routeDApi, 'lamp', 'lamp', 'matches');
+check('r5 Route D lights the lamp and reaches the ending', routeD.memory.litLamp && routeD.scene === 'end');
+check('r5 drawer route still records its matches source', routeA.memory.matchesFromDrawer && !routeA.memory.bramThrewMatches);
+
+// Painters run against a forgiving canvas stub so pose and payoff branches stay safe.
+function stubCanvas() {
+  const gradient = { addColorStop() {} };
+  return new Proxy({}, {
+    get(target, key) {
+      if (key === 'measureText') return () => ({ width: 80 });
+      if (key === 'createRadialGradient' || key === 'createLinearGradient') return () => gradient;
+      if (!(key in target)) target[key] = () => {};
+      return target[key];
+    },
+    set(target, key, value) { target[key] = value; return true; },
+  });
+}
+function paintsOk(fn) { try { fn(); return true; } catch { return false; } }
+check('r5 cat painter runs against a stub context', paintsOk(() => drawCatNori(stubCanvas(), 0, 0, 1, 1.5, true)));
+check('r5 Bram painter runs in his default pose', paintsOk(() => drawKeeperBram(stubCanvas(), 0, 0, 0, null)));
+check('r5 Bram painter runs in point-bucket pose', paintsOk(() => drawKeeperBram(stubCanvas(), 0, 0, 0, 'pointBucket')));
+check('r5 Bram painter runs in lantern-up pose', paintsOk(() => drawKeeperBram(stubCanvas(), 0, 0, 0, 'lanternUp')));
+check('r5 gull painter runs without a button', paintsOk(() => drawGull(stubCanvas(), 0, 0, 0, false, false)));
+check('r5 gull painter runs with a button', paintsOk(() => drawGull(stubCanvas(), 0, 0, 0, true, true)));
+check('r5 feather payoff burst paints without throwing', paintsOk(() => drawPayoffBurst(stubCanvas(), 20, 30, 1, 'feather')));
+check('r5 button payoff burst paints without throwing', paintsOk(() => drawPayoffBurst(stubCanvas(), 20, 30, 1, 'button')));
+
+function payoffState(scene, flags) {
+  const { state } = newState(scene);
+  Object.assign(state.memory, flags);
+  state.catX = 520; state.catDir = 1; state.walkPhase = 1; state.walking = false;
+  return state;
+}
+check('r5 harbor fish-route key payoff paints', paintsOk(() => paintHarborScene(stubCanvas(), payoffState('harbor', { keyDropped: true, gotKey: false, buttonTraded: false }), 1.25)));
+check('r5 harbor trade-route key payoff paints', paintsOk(() => paintHarborScene(stubCanvas(), payoffState('harbor', { keyDropped: true, gotKey: false, buttonTraded: true }), 1.25)));
+check('r5 lamp cleaned-lens thrown-matches state paints', paintsOk(() => paintLampRoomScene(stubCanvas(), payoffState('lamp', { cleanedLens: true, bramThrewMatches: true }), 1.25)));
+check('r5 ending fish-route keepsake paints', paintsOk(() => paintEndingScene(stubCanvas(), payoffState('end', { litLamp: true, buttonTraded: false }), 1.25)));
+check('r5 ending trade-route keepsake paints', paintsOk(() => paintEndingScene(stubCanvas(), payoffState('end', { litLamp: true, buttonTraded: true }), 1.25)));
+
+const bank = new SoundBank();
+check('r5 SoundBank exposes the sparkle payoff cue', typeof bank.sparkle === 'function');
+const audioSource = fs.readFileSync(new URL('./game/js/audio.js', import.meta.url), 'utf8');
+const toneCalls = [...audioSource.matchAll(/this\.tone\(([^;\n]*?)\)/g)];
+const gainsQuiet = toneCalls.length > 0 && toneCalls.every(match => {
+  const gain = Number((match[1].split(',')[3] || '0.06').trim());
+  return Number.isFinite(gain) && gain <= 0.06;
+});
+check('r5 audio tone-call gains stay at or below 0.06', gainsQuiet);
+
+const { state: doneState, api: doneApi } = newState('lamp');
+Object.assign(doneState.memory, {
+  metBram: true, readLogbook: true, knowsSilver: true, knowsButton: true,
+  fedGull: true, keyDropped: true, gotKey: true, unlocked: true,
+  tookOil: true, filledLamp: true, cleanedLens: true, bramThrewMatches: true,
+  tookMatches: true, sawShip: true, buttonTraded: false,
+});
+doneState.invRef.items = ['lantern', 'rag', 'key', 'matches'];
+doneState.invRef.selected = 'matches';
+check('r5 done-shot state labels the matches action Light the Lamp',
+  label(doneState, 'lamp', 'lamp', 'matches') === 'Light the Lamp');
+act(doneState, doneApi, 'lamp', 'lamp', 'matches');
+check('r5 done-shot matches action reaches the ending scene', doneState.scene === 'end');
 
 console.log(`\n${step} steps, ${fails} failures`);
 process.exit(fails ? 1 : 0);

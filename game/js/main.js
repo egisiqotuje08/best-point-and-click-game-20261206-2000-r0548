@@ -46,7 +46,7 @@ function objective() {
   }
   if (!m.keyDropped) {
     if (!m.metBram && !m.readLogbook) return 'Goal: talk to Bram — or read his logbook on the bench.';
-    return 'Goal: win the key from the gull — he trades for shine.';
+    return 'Goal: get the brass key back from the gull.'; // objective only — the silver connection stays for the player to infer from Bram/logbook
   }
   if (!m.gotKey) return 'Goal: take the brass key by the post.';
   if (!m.unlocked) return 'Goal: unlock the lamp room door with the key.';

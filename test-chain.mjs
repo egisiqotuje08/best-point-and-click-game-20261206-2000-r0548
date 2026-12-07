@@ -516,5 +516,12 @@ check('r11 logbook pill nudged left, oil pill nudged right',
   harborHs11.find(h => h.id === 'logbook').pillDx < 0 && harborHs11.find(h => h.id === 'oil').pillDx > 0);
 check('r11 end painter runs with plottedCourse (ship rim)', paintsOk(() => paintEndingScene(stubCanvas(), payoffState('end', { plottedCourse: true, litLamp: true }), 2.5)));
 
+// --- r12: objective states the goal without leaking the solution; chart scaled for small frames ---
+const mainSource12 = fs.readFileSync(new URL('./game/js/main.js', import.meta.url), 'utf8');
+check('r12 [source-text] opening goal leaks no solution', !mainSource12.includes('trades for shine') && mainSource12.includes('get the brass key back from the gull'));
+const lampSource12 = fs.readFileSync(new URL('./game/js/scene-lamp.js', import.meta.url), 'utf8');
+check('r12 [source-text] chart scaled up for sheet legibility', lampSource12.includes('ctx.scale(1.3, 1.26)'));
+check('r12 lamp painter runs with plottedCourse (scaled chart)', paintsOk(() => paintLampRoomScene(stubCanvas(), payoffState('lamp', { plottedCourse: true, sawShip: true }), 2.5)));
+
 console.log(`\n${step} steps, ${fails} failures`);
 process.exit(fails ? 1 : 0);

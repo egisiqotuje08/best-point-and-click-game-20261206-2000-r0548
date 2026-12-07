@@ -78,7 +78,9 @@ export function paintLampRoomScene(ctx, s, t) {
   ctx.fillText('LOG', 435, 200);
   ctx.strokeStyle = '#ffc456'; ctx.lineWidth = 2.5; ctx.strokeRect(518, 182, 16, 24);
   ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(526, 194, 4, 0, 7); ctx.fill();
-  // Pinned sea chart with coastline, compass rose and pins.
+  // Pinned sea chart with coastline, compass rose and pins — scaled up so the
+  // plotted-course deduction reads even in the sheet's small frames.
+  ctx.save(); ctx.translate(784, 66); ctx.scale(1.3, 1.26); ctx.translate(-798, -82);
   ctx.fillStyle = '#e9dcbc'; ctx.fillRect(798, 82, 132, 108);
   ctx.strokeStyle = '#8a6b42'; ctx.lineWidth = 3; ctx.strokeRect(798, 82, 132, 108);
   ctx.strokeStyle = '#5a7a9a'; ctx.lineWidth = 2.5;
@@ -88,16 +90,17 @@ export function paintLampRoomScene(ctx, s, t) {
   ctx.fillStyle = '#b3402e'; ctx.beginPath(); ctx.arc(912, 96, 4, 0, 7); ctx.fill();
   // Nori's pencil mark shows the course she deduced through the rocks.
   if (s.memory.plottedCourse) {
-    ctx.strokeStyle = '#d49a32'; ctx.lineWidth = 2.5; ctx.setLineDash([]);
+    ctx.strokeStyle = '#d49a32'; ctx.lineWidth = 3.5; ctx.setLineDash([]);
     ctx.beginPath(); ctx.moveTo(816, 169); ctx.quadraticCurveTo(864, 143, 912, 96); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(846, 153); ctx.lineTo(842, 149); ctx.moveTo(875, 130); ctx.lineTo(871, 126); ctx.stroke();
-    ctx.beginPath(); ctx.arc(912, 96, 7, 0, 7); ctx.moveTo(908, 92); ctx.lineTo(916, 100);
-    ctx.moveTo(916, 92); ctx.lineTo(908, 100); ctx.stroke();
+    ctx.beginPath(); ctx.arc(912, 96, 9, 0, 7); ctx.moveTo(906, 90); ctx.lineTo(918, 102);
+    ctx.moveTo(918, 90); ctx.lineTo(906, 102); ctx.stroke();
   }
   ctx.strokeStyle = '#8a6b42'; ctx.lineWidth = 1.8;
   ctx.beginPath(); ctx.arc(828, 106, 10, 0, 7); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(828, 94); ctx.lineTo(828, 118); ctx.moveTo(816, 106); ctx.lineTo(840, 106); ctx.stroke();
   ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.arc(804, 88, 3.5, 0, 7); ctx.arc(924, 88, 3.5, 0, 7); ctx.fill();
+  ctx.restore();
   // Framed painting of the lighthouse, for the right-hand wall.
   ctx.fillStyle = '#5a4030'; ctx.fillRect(962, 104, 84, 64);
   ctx.fillStyle = '#14304e'; ctx.fillRect(968, 110, 72, 52);
